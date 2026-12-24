@@ -1,0 +1,15 @@
+# Whatever an install or a build writes, so `git status` is clean afterwards
+node_modules
+dist
+.turbo
+*.tsbuildinfo
+tsup.config.bundled_*
+packages/*/*/docs.json
+
+# Local env files and npm credentials
+.env
+.env.*
+!.env.example
+.npmrc
+
+.DS_Store

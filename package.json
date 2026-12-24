@@ -1,0 +1,10 @@
+{
+  "name": "bht-public-packages",
+  "private": true,
+  "description": "The BEhive Tech component library: React components, hooks, utilities and icons, published as @behivetech on npm. Docs: https://platform.behivetech.com",
+  "homepage": "https://platform.behivetech.com",
+  "license": "MIT",
+  "scripts": {
+    "build": "pnpm -r run build"
+  }
+}
