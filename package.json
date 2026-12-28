@@ -5,6 +5,7 @@
   "homepage": "https://platform.behivetech.com",
   "license": "MIT",
   "scripts": {
-    "build": "pnpm -r run build"
+    "build": "pnpm -r run build",
+    "publish:updated": "node scripts/publish/publish-updated.mjs"
   }
 }
