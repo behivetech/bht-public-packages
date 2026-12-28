@@ -11,7 +11,12 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { readRecordFile, writeRecordFile } from "./record-file.mjs";
+import {
+  assertStateUntracked,
+  readRecordFile,
+  writeRecordFile,
+} from "./record-file.mjs";
+import { git } from "./test-support.mjs";
 
 test("writeRecordFile writes atomically into a new owner-only folder and reads back", () => {
   const base = mkdtempSync(join(tmpdir(), "record-test-"));
@@ -57,5 +62,29 @@ test("the record file refuses a symbolic link, as the file or as its folder", ()
     assert.deepEqual(readdirSync(realDir), []);
   } finally {
     rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("assertStateUntracked refuses a committed state file in any letter case", () => {
+  ["prepare-state.json", "publish-record.json"].forEach((file) => {
+    [".publish", ".PUBLISH", ".Publish"].forEach((folder) => {
+      const root = mkdtempSync(join(tmpdir(), "record-test-"));
+      try {
+        git(root, "init", "--quiet");
+        mkdirSync(join(root, folder));
+        writeFileSync(join(root, folder, file), "{}\n");
+        git(root, "add", "-f", "--", folder);
+        assert.throws(() => assertStateUntracked(root), /git tracks/);
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    });
+  });
+  const clean = mkdtempSync(join(tmpdir(), "record-test-"));
+  try {
+    git(clean, "init", "--quiet");
+    assert.doesNotThrow(() => assertStateUntracked(clean));
+  } finally {
+    rmSync(clean, { recursive: true, force: true });
   }
 });

@@ -40,6 +40,15 @@ describe("what the publish scripts carry", () => {
     );
   });
 
+  it("import nothing from outside their own folder: a file the sync writes must never run inside a publish, where it can see the token", () => {
+    const outside = /(?:from\s+|import\s*\(\s*|import\s+)["'](?:\.\.\/|\/|node_modules)/;
+    const hits = owned()
+      .filter(([path]) => /\.mjs$/.test(path) && !/\.test\.mjs$/.test(path))
+      .filter(([, text]) => outside.test(text))
+      .map(([path]) => path);
+    assert.deepEqual(hits, []);
+  });
+
   it("keep every file within the line limit", () => {
     const long = owned()
       .filter(([path]) => path.endsWith(".mjs"))

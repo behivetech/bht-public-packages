@@ -1,5 +1,5 @@
 import { posix, sep } from "node:path";
-import { PUBLISHED_ROOT } from "../lib/layout.mjs";
+import { PUBLISHED_ROOT } from "./published-layout.mjs";
 
 /**
  * The publish scope: only the packages under `packages/` ever go to a

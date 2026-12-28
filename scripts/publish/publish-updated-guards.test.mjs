@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
 import {
@@ -46,6 +52,59 @@ describe("what a run refuses to start from", () => {
       );
     }
     assert.deepEqual(s.stub.readCalls(), []);
+  });
+
+  it("a .pnpmfile at the root in any letter case, which a case-insensitive disk loads as well", async () => {
+    for (const name of [".PNPMFILE.cjs", ".Pnpmfile.mjs"]) {
+      const s = await make();
+      writeFileSync(join(s.ws.root, name), "module.exports = {};\n");
+      oneLine(
+        await runEntry(s.ws, ["--dry-run"], { ...s.env, NPM_TOKEN: TOKEN }),
+        new RegExp(`A ${name.replace(".", "\\.")} exists at`),
+      );
+      assert.deepEqual(s.stub.readCalls(), []);
+    }
+  });
+
+  it("a .NPMRC at the root or in a package, in any letter case", async () => {
+    const s = await make();
+    writeFileSync(join(s.ws.root, ".NPMRC"), "ignore-scripts=false\n");
+    oneLine(
+      await runEntry(s.ws, ["--dry-run"], { ...s.env, NPM_TOKEN: TOKEN }),
+      /A \.NPMRC exists at \.NPMRC;/,
+    );
+  });
+
+  it("a workspace setting that makes pnpm load code from the checkout, in the workspace file or in package.json", async () => {
+    const settings = [
+      ["pnpm-workspace.yaml", "pnpmfile: ./hook.cjs\n", "pnpmfile"],
+      ["pnpm-workspace.yaml", "globalPnpmfile: ./hook.cjs\n", "globalPnpmfile"],
+      [
+        "pnpm-workspace.yaml",
+        "configDependencies:\n  hook: 1.0.0\n",
+        "configDependencies",
+      ],
+      ["pnpm-workspace.yaml", '"pnpmfile": ./hook.cjs\n', "pnpmfile"],
+    ];
+    for (const [file, line, key] of settings) {
+      const s = await make();
+      appendFileSync(join(s.ws.root, file), line);
+      oneLine(
+        await runEntry(s.ws, ["--dry-run"], { ...s.env, NPM_TOKEN: TOKEN }),
+        new RegExp(`${file} sets ${key};`),
+      );
+      assert.deepEqual(s.stub.readCalls(), []);
+    }
+    const s = await make();
+    const manifest = JSON.parse(
+      readFileSync(join(s.ws.root, "package.json"), "utf8"),
+    );
+    manifest.pnpm = { pnpmfile: "hook.cjs" };
+    writeFileSync(join(s.ws.root, "package.json"), JSON.stringify(manifest));
+    oneLine(
+      await runEntry(s.ws, ["--dry-run"], { ...s.env, NPM_TOKEN: TOKEN }),
+      /package\.json sets pnpmfile;/,
+    );
   });
 
   it("a committed config that names another registry: the command only ever publishes to npmjs", async () => {
@@ -100,7 +159,12 @@ describe("a run that is already going", () => {
         /Another publish run holds \.publish\/lock/,
       );
     }
-    assert.equal(leftovers(s).length, 1);
+    // The first run's own folders (its session, and the one publish's token) are still there.
+    assert.ok(
+      leftovers(s).some((name) =>
+        existsSync(join(s.tmp, name, "empty.npmrc")),
+      ),
+    );
     const done = await first.done;
     assert.equal(done.code, 0, done.output);
     assert.equal(s.stub.readPublished().length, 3);

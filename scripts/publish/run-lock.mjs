@@ -1,4 +1,11 @@
-import { mkdirSync, rmSync, rmdirSync, writeFileSync } from "node:fs";
+import {
+  linkSync,
+  mkdirSync,
+  renameSync,
+  rmSync,
+  rmdirSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { STATE_FOLDER } from "./record-file.mjs";
 import { inspectPath, readRegularFile } from "./safe-files.mjs";
@@ -20,8 +27,13 @@ const DECIMAL = 10;
 /** `process.kill(pid, 0)` says "no such process" with this code; "not allowed" means it exists. */
 const NO_SUCH_PROCESS = "ESRCH";
 
-/** Whether a process with this id is running. */
-const isRunning = (pid) => {
+/**
+ * Whether a process with this id is running.
+ *
+ * @param {number} pid
+ * @returns {boolean}
+ */
+export const isRunning = (pid) => {
   let running = true;
   try {
     process.kill(pid, 0);
@@ -52,6 +64,26 @@ const holderOf = (root, file) => {
   return Number.isInteger(pid) && pid > 0 ? pid : undefined;
 };
 
+/** Moves a lock file that names a dead process out of the way, in one atomic rename that only one of several runs can win; false when it was not the dead holder's. */
+const clearStale = (root, file, dead) => {
+  const aside = `${file}.stale-${process.pid}`;
+  let cleared = false;
+  try {
+    renameSync(file, aside);
+    if (holderOf(root, aside) === dead) {
+      rmSync(aside, { force: true });
+      cleared = true;
+    } else {
+      // A live run took the lock between the read and the rename: put it back.
+      linkSync(aside, file);
+      rmSync(aside, { force: true });
+    }
+  } catch (error) {
+    if (error.code !== "ENOENT" && error.code !== "EEXIST") throw error;
+  }
+  return cleared;
+};
+
 /** Takes the lock, replacing one whose process is gone; throws when a live process holds it. */
 const takeLock = (root, file) => {
   let created = createLockFile(file);
@@ -62,8 +94,7 @@ const takeLock = (root, file) => {
         `Another publish run holds ${LOCK_FILE}${holder === undefined ? "" : ` (process ${holder})`}; wait for it to end, or delete the file if no run is going.`,
       );
     }
-    rmSync(file, { force: true });
-    created = createLockFile(file);
+    created = clearStale(root, file, holder) && createLockFile(file);
   }
   if (!created) throw new Error(`${LOCK_FILE} could not be taken; try again.`);
 };

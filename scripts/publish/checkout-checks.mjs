@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { RESTORE_COMMAND, hasPreparedState } from "./prepare-publish.mjs";
-import { entryKind, inspectPath } from "./safe-files.mjs";
+import { inspectPath, readRegularFile } from "./safe-files.mjs";
 
 /**
  * What makes a checkout the wrong place to publish from, asked at the start
@@ -9,7 +9,12 @@ import { entryKind, inspectPath } from "./safe-files.mjs";
  * manifests under a build that was made for the old ones.
  */
 
+const NPMRC_NAME = ".npmrc";
 const PNPMFILE_PREFIX = ".pnpmfile.";
+const SETTINGS_FILES = ["pnpm-workspace.yaml", "package.json"];
+/** A key (plain or quoted) that makes pnpm load a file or a package as code. */
+const CODE_LOADING_SETTING =
+  /(^|[\s{,])["']?(pnpmfile|globalPnpmfile|configDependencies)["']?\s*:/i;
 
 /** Fetches `main` and the tags; false when the connection fails. */
 const fetchMain = (ctx) => {
@@ -81,20 +86,46 @@ export const assertStillCleanAt = (ctx, head) => {
   }
 };
 
-/** The project files that could carry or override the token, or run code while it exists: a `.npmrc` at the root or in a package, a root `.pnpmfile.*`. */
+/** Folder entries are compared in lower case: macOS and Windows load `.NPMRC` and `.PNPMFILE.cjs` as well. */
+const isNpmrc = (name) => name.toLowerCase() === NPMRC_NAME;
+const isPnpmfile = (name) => name.toLowerCase().startsWith(PNPMFILE_PREFIX);
+
+/** The project files that could carry or override the token, or run code while it exists: a `.npmrc` at the root or in a package, a root `.pnpmfile.*`, in any letter case. */
 const configFilesIn = (root, dirs) => [
-  ...[root, ...dirs.values()]
-    .map((dir) => join(dir, ".npmrc"))
-    .filter((file) => entryKind(file) !== "missing"),
+  ...[root, ...dirs.values()].flatMap((dir) =>
+    readdirSync(dir)
+      .filter(isNpmrc)
+      .map((name) => join(dir, name)),
+  ),
   ...readdirSync(root)
-    .filter((name) => name.startsWith(PNPMFILE_PREFIX))
+    .filter(isPnpmfile)
     .map((name) => join(root, name)),
 ];
 
+/** The root files where pnpm settings live: the workspace file and `package.json`, in any letter case. */
+const settingsFilesIn = (root) =>
+  readdirSync(root)
+    .filter((name) => SETTINGS_FILES.includes(name.toLowerCase()))
+    .map((name) => join(root, name));
+
+/** The setting that makes pnpm load code from the checkout, found in a root settings file; undefined when none is set. */
+const codeLoadingSetting = (root) => {
+  const found = settingsFilesIn(root)
+    .map((file) => ({
+      file,
+      match: CODE_LOADING_SETTING.exec(readRegularFile(root, file) ?? ""),
+    }))
+    .find(({ match }) => match !== null);
+  return found && { file: found.file, key: found.match[2] };
+};
+
 /**
  * Stops when a `.npmrc` sits at the root or in a package (it could carry or
- * override the token), or a `.pnpmfile.*` sits at the root (pnpm runs it
- * while the token's npmrc exists). A link counts as a file.
+ * override the token), when a `.pnpmfile.*` sits at the root, or when the
+ * root `pnpm-workspace.yaml` or `package.json` sets `pnpmfile`,
+ * `globalPnpmfile` or `configDependencies` (pnpm runs code from each while
+ * the token's npmrc exists, and the sync copies those settings from the
+ * source repository). Letter case does not matter, and a link counts as a file.
  *
  * @param {string} root repository root
  * @param {Map<string, string>} dirs every workspace package folder by name
@@ -104,6 +135,12 @@ export const assertNoProjectConfig = (root, dirs) => {
   if (found !== undefined) {
     throw new Error(
       `A ${basename(found)} exists at ${relative(root, found)}; remove it first (publishing takes its token from NPM_TOKEN or ~/.npmrc, and nothing in the project may change auth or run code while the token exists).`,
+    );
+  }
+  const setting = codeLoadingSetting(root);
+  if (setting !== undefined) {
+    throw new Error(
+      `${relative(root, setting.file)} sets ${setting.key}; remove it first (pnpm would run code from the checkout while the token exists).`,
     );
   }
 };

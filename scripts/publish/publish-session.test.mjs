@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -9,7 +9,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import {
@@ -24,19 +24,33 @@ const LIB = pathToFileURL(
   join(import.meta.dirname, "publish-session.mjs"),
 ).href;
 
-test("removeStaleSessions removes the folders a killed run left, and only those", () => {
+/** A process id that no process has any more: a child that was run and ended. */
+const deadPid = () => spawnSync(process.execPath, ["-e", ""]).pid;
+
+test("removeStaleSessions removes the folders of runs that are gone, and only those", () => {
   const tmp = tempDir("session-tmp-");
-  mkdirSync(join(tmp, `${SESSION_PREFIX}abc`));
-  writeFileSync(join(tmp, `${SESSION_PREFIX}abc`, "publish.npmrc"), "x");
-  mkdirSync(join(tmp, `${SESSION_PREFIX}def`));
+  const dead = deadPid();
+  mkdirSync(join(tmp, `${SESSION_PREFIX}${dead}-abc`));
+  writeFileSync(join(tmp, `${SESSION_PREFIX}${dead}-abc`, "publish.npmrc"), "x");
+  mkdirSync(join(tmp, `${SESSION_PREFIX}${dead}-token-def`));
+  mkdirSync(join(tmp, `${SESSION_PREFIX}${process.pid}-live`));
+  mkdirSync(join(tmp, `${SESSION_PREFIX}nopid`));
   mkdirSync(join(tmp, "other-folder"));
-  writeFileSync(join(tmp, `${SESSION_PREFIX}file`), "not a folder");
-  const target = join(tmp, "other-folder");
-  symlinkSync(target, join(tmp, `${SESSION_PREFIX}link`));
+  writeFileSync(join(tmp, `${SESSION_PREFIX}${dead}-file`), "not a folder");
+  symlinkSync(
+    join(tmp, "other-folder"),
+    join(tmp, `${SESSION_PREFIX}${dead}-link`),
+  );
   assert.equal(removeStaleSessions(tmp), 2);
   assert.deepEqual(
     readdirSync(tmp).sort(),
-    ["other-folder", `${SESSION_PREFIX}file`, `${SESSION_PREFIX}link`].sort(),
+    [
+      "other-folder",
+      `${SESSION_PREFIX}${dead}-file`,
+      `${SESSION_PREFIX}${dead}-link`,
+      `${SESSION_PREFIX}${process.pid}-live`,
+      `${SESSION_PREFIX}nopid`,
+    ].sort(),
   );
 });
 
@@ -47,7 +61,7 @@ test("withSession gives an empty npm config and removes everything after a retur
     { tmp, onClose: () => (closed += 1) },
     async (session) => {
       assert.equal(readFileSync(session.emptyConfig, "utf8"), "");
-      assert.equal(existsSync(session.tokenConfig), false);
+      assert.deepEqual(readdirSync(tmp), [basename(dirname(session.emptyConfig))]);
       return session.emptyConfig;
     },
   );
@@ -69,29 +83,43 @@ test("withSession cleans up and rethrows when the work throws", async () => {
   assert.equal(closed, 1);
 });
 
-test("withTokenFile holds the token in a private file only while the publish runs, also when it throws", () => {
-  const dir = tempDir("token-file-");
-  const file = join(dir, "publish.npmrc");
-  const config = { file, host: "registry.example.test", token: "fake-token-1" };
-  const result = withTokenFile(config, () => {
+test("withTokenFile holds the token in a private file of its own folder only while the publish runs, also when it throws", () => {
+  const tmp = tempDir("token-file-");
+  const config = { tmp, host: "registry.example.test", token: "fake-token-1" };
+  let seen;
+  const result = withTokenFile(config, (file) => {
+    seen = file;
     assert.equal(
       readFileSync(file, "utf8"),
       "//registry.example.test/:_authToken=fake-token-1\n",
     );
     assert.equal(statSync(file).mode & 0o777, 0o600);
+    assert.ok(basename(dirname(file)).startsWith(`${SESSION_PREFIX}${process.pid}-`));
     return "done";
   });
   assert.equal(result, "done");
-  assert.equal(existsSync(file), false);
+  assert.equal(existsSync(seen), false);
+  assert.deepEqual(readdirSync(tmp), []);
   assert.throws(
     () =>
-      withTokenFile(config, () => {
+      withTokenFile(config, (file) => {
         assert.equal(existsSync(file), true);
         throw new Error("publish failed");
       }),
     /publish failed/,
   );
-  assert.equal(existsSync(file), false);
+  assert.deepEqual(readdirSync(tmp), []);
+});
+
+test("the token's folder is not the session's: a script that ran before the publish cannot know its path", async () => {
+  const tmp = tempDir("session-tmp-");
+  await withSession({ tmp }, async (session) => {
+    const sessionDir = dirname(session.emptyConfig);
+    withTokenFile({ tmp: session.tmp, host: "h.test", token: "t" }, (file) => {
+      assert.notEqual(dirname(file), sessionDir);
+      assert.deepEqual(readdirSync(sessionDir), ["empty.npmrc"]);
+    });
+  });
 });
 
 /** Starts a session in a child process that waits, and ends it with `signal`. */

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
 import {
@@ -9,6 +10,7 @@ import {
   importFromWorkspace,
   packageName,
   scenario,
+  tempDir,
   withProcessEnv,
 } from "./test-support.mjs";
 
@@ -165,6 +167,36 @@ describe("batches", () => {
     );
     assert.deepEqual([...record.published].sort(), [BUTTON, CARD, CORE].sort());
     noToken(s, [...first.lines, ...second.lines]);
+  });
+});
+
+describe("the run's lock", () => {
+  it("is held until the tags are made, and gone after the run", async () => {
+    const s = await make({ packages: [{ name: "core" }] });
+    // A `git` that notes whether the lock exists whenever a tag is created, then runs the real one.
+    const shimDir = tempDir("publish-git-shim-");
+    const seen = join(shimDir, "seen.txt");
+    const shim = join(shimDir, "git");
+    const real = execFileSync("which", ["git"], { encoding: "utf8" }).trim();
+    writeFileSync(
+      shim,
+      `#!${process.execPath}
+const { appendFileSync, existsSync } = require("node:fs");
+const { spawnSync } = require("node:child_process");
+const args = process.argv.slice(2);
+if (args[0] === "tag" && args[1] === "-a") {
+  appendFileSync(${JSON.stringify(seen)}, existsSync(".publish/lock") + "\\n");
+}
+process.exit(spawnSync(${JSON.stringify(real)}, args, { stdio: "inherit" }).status);
+`,
+    );
+    chmodSync(shim, 0o755);
+    const { error } = await run(s, virtualClock(s), undefined, {
+      env: { PATH: `${shimDir}:${s.env.PATH}` },
+    });
+    assert.equal(error, undefined);
+    assert.equal(readFileSync(seen, "utf8"), "true\n");
+    assert.equal(existsSync(join(s.ws.root, ".publish", "lock")), false);
   });
 });
 

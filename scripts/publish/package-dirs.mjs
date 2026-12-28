@@ -5,7 +5,7 @@ import {
   LOCAL_ROOT,
   PUBLISHED_ROOT,
   componentOf,
-} from "../lib/layout.mjs";
+} from "./published-layout.mjs";
 import { inspectPath, readJsonFile } from "./safe-files.mjs";
 
 /** The visible entries of a directory; a link among them is refused. */
@@ -55,7 +55,7 @@ export const registryScope = (root) => {
 /**
  * Every registry package directory: `packages/<category>/<name>` that holds a
  * `package.json`, for the component categories (`COMPONENT_CATEGORIES` in
- * layout.mjs) and no other folder of `packages/`. Shared by the scripts that
+ * published-layout.mjs) and no other folder of `packages/`. Shared by the scripts that
  * check packages so they agree on what a component package is.
  *
  * @param {string} root Absolute path of the repository root.

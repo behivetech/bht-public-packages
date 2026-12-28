@@ -185,7 +185,8 @@ describe("a run that is killed outright", () => {
     await run.done;
     // The stub it started finishes on its own; wait for it before the next run asks the registry.
     await new Promise((done) => setTimeout(done, 1300));
-    assert.equal(leftovers(s).length, 1);
+    // The session folder and the folder of the publish that was running (it held the token).
+    assert.equal(leftovers(s).length, 2);
     assert.notEqual(status(s), "");
 
     const next = await runEntry(s.ws, [], { ...s.env, NPM_TOKEN: TOKEN });

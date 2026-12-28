@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 import {
   LONG_AGO,
@@ -84,10 +84,15 @@ describe("a real run", () => {
     const calls = s.stub.readCalls();
     assert.deepEqual(
       calls.map((call) => call.args[0]),
-      ["install", "-r", "publish", "publish", "publish"],
+      ["install", "--ignore-pnpmfile", "publish", "publish", "publish"],
     );
-    assert.deepEqual(calls[0].args, ["install", "--frozen-lockfile"]);
+    assert.deepEqual(calls[0].args, [
+      "install",
+      "--frozen-lockfile",
+      "--ignore-pnpmfile",
+    ]);
     assert.deepEqual(calls[1].args, [
+      "--ignore-pnpmfile",
       "-r",
       "--filter",
       `${CORE}...`,
@@ -112,6 +117,7 @@ describe("a real run", () => {
         "publish",
         "--no-git-checks",
         "--ignore-scripts",
+        "--ignore-pnpmfile",
         "--access",
         "public",
         "--registry",
@@ -144,7 +150,13 @@ describe("a real run", () => {
       assert.equal(call.env.NPM_TOKEN, undefined);
       assert.equal(JSON.stringify(call.env).includes(TOKEN), false);
     });
-    assert.equal(new Set(calls.map((call) => call.userconfig)).size, 2);
+    // One empty config for install and build, and a folder of its own for each publish's token.
+    assert.equal(calls[0].userconfig, calls[1].userconfig);
+    assert.equal(new Set(calls.map((call) => call.userconfig)).size, 4);
+    assert.equal(
+      new Set(calls.map((call) => dirname(call.userconfig))).size,
+      4,
+    );
 
     // Tagged, files restored, nothing left behind, nothing in the output.
     assert.deepEqual(git(s.ws.root, "tag", "-l").split("\n"), [

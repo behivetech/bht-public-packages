@@ -8,21 +8,25 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { isRunning } from "./run-lock.mjs";
+
 /**
  * The temporary files of one publish run: an empty npm config that installs
  * and builds read instead of the maintainer's own (so no token reaches a
- * package script), and the npmrc that holds the token for the moment of one
- * `pnpm publish` and no longer. Everything lives in one folder whose name
- * starts with `SESSION_PREFIX`.
+ * package script), and, apart from it, the npmrc that holds the token for the
+ * moment of one `pnpm publish` and no longer. The token's folder is made when
+ * a publish starts, so a script that ran earlier cannot know its path. Every
+ * folder's name starts with `SESSION_PREFIX` and the id of this process.
  */
 
-/** The fixed start of the folder name; each run removes folders a killed run left behind. */
+/** The fixed start of every folder name; each run removes the folders of runs that are gone. */
 export const SESSION_PREFIX = "bht-publish-";
 
 /** The signals that end a run, with their numbers: the exit code is 128 plus the number. */
 const SIGNALS = { SIGHUP: 1, SIGINT: 2, SIGTERM: 15 };
 const EXIT_CODE_SIGNAL_BASE = 128;
 const OWNER_ONLY_FILE = 0o600;
+const DECIMAL = 10;
 
 /**
  * The environment for a child, with npm's user config pointed at one file.
@@ -41,17 +45,32 @@ export const configEnv = (file) => {
   return { ...inherited, npm_config_userconfig: file };
 };
 
+/** The folder name's start for this process: the prefix and its id. */
+const ownPrefix = () => `${SESSION_PREFIX}${process.pid}-`;
+
+/** The process id a session folder's name carries, or undefined for a name that has none. */
+const ownerOf = (name) => {
+  const match = new RegExp(`^${SESSION_PREFIX}(\\d+)-`).exec(name);
+  return match === null ? undefined : Number.parseInt(match[1], DECIMAL);
+};
+
 /**
- * Removes the session folders an earlier run that was killed left in `tmp`.
- * Only real folders with the fixed prefix are removed, never a link.
+ * Removes the session folders that runs which are gone left in `tmp`: a
+ * folder counts only when the process id in its name is not running, so a
+ * second clone's live run keeps its folder and its token file. Only real
+ * folders are removed, never a link.
  *
  * @param {string} [tmp]
  * @returns {number} how many were removed
  */
 export const removeStaleSessions = (tmp = tmpdir()) => {
   const stale = readdirSync(tmp).filter((name) => {
-    const path = join(tmp, name);
-    return name.startsWith(SESSION_PREFIX) && lstatSync(path).isDirectory();
+    const owner = ownerOf(name);
+    return (
+      owner !== undefined &&
+      !isRunning(owner) &&
+      lstatSync(join(tmp, name)).isDirectory()
+    );
   });
   stale.forEach((name) =>
     rmSync(join(tmp, name), { recursive: true, force: true }),
@@ -61,7 +80,8 @@ export const removeStaleSessions = (tmp = tmpdir()) => {
 
 /**
  * Runs `work` inside a session. On every way out (return, throw, SIGINT,
- * SIGTERM, SIGHUP) the folder is removed and `onClose` runs once.
+ * SIGTERM, SIGHUP) the folder is removed and `onClose` runs once, told
+ * whether a signal ended the run (`"signal"`) or the work did (`"exit"`).
  *
  * Child processes run synchronously, so a signal sent to this process alone
  * is handled when the running child ends: a SIGTERM during `pnpm publish`
@@ -69,30 +89,29 @@ export const removeStaleSessions = (tmp = tmpdir()) => {
  * too, and ends it).
  *
  * @template T
- * @param {{ tmp?: string, onClose?: () => void }} options
- * @param {(session: { emptyConfig: string, tokenConfig: string }) => Promise<T>} work
+ * @param {{ tmp?: string, onClose?: (reason: "exit" | "signal") => void }} options
+ * @param {(session: { emptyConfig: string, tmp: string }) => Promise<T>} work
  * @returns {Promise<T>}
  */
 export const withSession = async ({ tmp = tmpdir(), onClose }, work) => {
-  const dir = mkdtempSync(join(tmp, SESSION_PREFIX));
+  const dir = mkdtempSync(join(tmp, ownPrefix()));
   const emptyConfig = join(dir, "empty.npmrc");
-  const tokenConfig = join(dir, "publish.npmrc");
   writeFileSync(emptyConfig, "", { mode: OWNER_ONLY_FILE });
   let closed = false;
-  const close = () => {
+  const close = (reason) => {
     if (!closed) {
       closed = true;
       try {
         rmSync(dir, { recursive: true, force: true });
       } finally {
-        onClose?.();
+        onClose?.(reason);
       }
     }
   };
   const handlers = Object.entries(SIGNALS).map(([signal, code]) => {
     const handler = () => {
       try {
-        close();
+        close("signal");
       } finally {
         process.exit(EXIT_CODE_SIGNAL_BASE + code);
       }
@@ -101,29 +120,33 @@ export const withSession = async ({ tmp = tmpdir(), onClose }, work) => {
     return [signal, handler];
   });
   try {
-    return await work({ emptyConfig, tokenConfig });
+    return await work({ emptyConfig, tmp });
   } finally {
     handlers.forEach(([signal, handler]) => process.off(signal, handler));
-    close();
+    close("exit");
   }
 };
 
 /**
- * Writes the token's npmrc, runs `publish`, and removes the file again,
- * whatever `publish` does.
+ * Makes a folder of its own, writes the token's npmrc into it, runs
+ * `publish` with that file's path, and removes the folder again, whatever
+ * `publish` does. `publish` is synchronous, so a signal is handled only after
+ * the folder is gone.
  *
  * @template T
- * @param {{ file: string, host: string, token: string }} config
- * @param {() => T} publish
+ * @param {{ tmp: string, host: string, token: string }} config
+ * @param {(file: string) => T} publish
  * @returns {T}
  */
-export const withTokenFile = ({ file, host, token }, publish) => {
-  writeFileSync(file, `//${host}/:_authToken=${token}\n`, {
-    mode: OWNER_ONLY_FILE,
-  });
+export const withTokenFile = ({ tmp, host, token }, publish) => {
+  const dir = mkdtempSync(join(tmp, `${ownPrefix()}token-`));
+  const file = join(dir, "publish.npmrc");
   try {
-    return publish();
+    writeFileSync(file, `//${host}/:_authToken=${token}\n`, {
+      mode: OWNER_ONLY_FILE,
+    });
+    return publish(file);
   } finally {
-    rmSync(file, { force: true });
+    rmSync(dir, { recursive: true, force: true });
   }
 };

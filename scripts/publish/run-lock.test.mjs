@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { tempDir } from "./test-support.mjs";
@@ -32,6 +38,7 @@ describe("acquireLock", () => {
       readFileSync(join(root, LOCK_FILE), "utf8").trim(),
       String(process.pid),
     );
+    assert.deepEqual(readdirSync(join(root, ".publish")), ["lock"]);
     release();
   });
 

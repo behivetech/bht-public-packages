@@ -32,16 +32,11 @@ const scriptFiles = () =>
       !TEST_HELPER.test(file),
   );
 
-/** Copies the publish scripts and the stand-in layout module into a workspace root. */
+/** Copies the publish scripts into a workspace root. */
 const copyScripts = (root) => {
   mkdirSync(join(root, "scripts", "publish"), { recursive: true });
-  mkdirSync(join(root, "scripts", "lib"), { recursive: true });
   scriptFiles().forEach((file) =>
     copyFileSync(join(HERE, file), join(root, "scripts", "publish", file)),
-  );
-  copyFileSync(
-    join(HERE, "fixtures", "layout.mjs"),
-    join(root, "scripts", "lib", "layout.mjs"),
   );
   copyFileSync(
     join(HERE, "fixtures", "test-entry.mjs"),
@@ -52,9 +47,7 @@ const copyScripts = (root) => {
 let sharedRoot;
 
 /**
- * Imports one publish module from a scratch copy of the scripts that sits
- * beside a stand-in `scripts/lib/layout.mjs`, so a module that needs the
- * layout loads before the repository has the real one.
+ * Imports one publish module from one shared scratch copy of the scripts.
  *
  * @param {string} file e.g. `package-dirs.mjs`
  */
@@ -130,27 +123,19 @@ const writePackage = (root, registry, fake) => {
   return dir;
 };
 
-/**
- * A temporary workspace: a checkout on `main` with a bare local origin,
- * `registry.config.json`, the publish scripts and the given packages, all
- * committed and pushed.
- *
- * @param {{ packages: FakePackage[], registry: string }} options
- */
-export const makeWorkspace = ({ packages, registry }) => {
-  const base = tempDir("publish-ws-");
-  const root = join(base, "work");
-  const origin = join(base, "origin.git");
-  mkdirSync(root);
+/** Makes `root` a git checkout on `main` with a bare local `origin`. */
+const initCheckout = (root, origin) => {
   execFileSync(
     "git",
     ["init", "--quiet", "--bare", "--initial-branch=main", origin],
-    {
-      env: { ...process.env, ...gitEnv() },
-    },
+    { env: { ...process.env, ...gitEnv() } },
   );
   git(root, "init", "--quiet", "--initial-branch=main");
   git(root, "remote", "add", "origin", origin);
+};
+
+/** Writes the files every fixture workspace has at its root. */
+const writeRootFiles = (root, registry) => {
   writeJson(join(root, "package.json"), {
     name: "fixture-root",
     private: true,
@@ -169,6 +154,22 @@ export const makeWorkspace = ({ packages, registry }) => {
     join(root, ".gitignore"),
     "node_modules\ndist\n.publish\n.npmrc\n",
   );
+};
+
+/**
+ * A temporary workspace: a checkout on `main` with a bare local origin,
+ * `registry.config.json`, the publish scripts and the given packages, all
+ * committed and pushed.
+ *
+ * @param {{ packages: FakePackage[], registry: string }} options
+ */
+export const makeWorkspace = ({ packages, registry }) => {
+  const base = tempDir("publish-ws-");
+  const root = join(base, "work");
+  const origin = join(base, "origin.git");
+  mkdirSync(root);
+  initCheckout(root, origin);
+  writeRootFiles(root, registry);
   copyScripts(root);
   const dirs = new Map(
     packages.map((fake) => [

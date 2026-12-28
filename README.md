@@ -38,9 +38,8 @@ For the maintainers who release the packages. `pnpm publish:updated` publishes e
 ### Before a run
 
 - Check out `main`, up to date with `origin/main`, with no uncommitted changes. A real run stops, in one line, otherwise.
-- Make sure no `.npmrc` sits at the repository root or in a package, and no `.pnpmfile.*` at the root. The run stops if one does: the token is handed over only for the moment of a publish (below), and nothing in the project may change auth or run code while it exists. A symbolic link where the run reads a package's `package.json` or `README.md` (or in `.publish/`) stops it too.
+- Make sure no `.npmrc` sits at the repository root or in a package, no `.pnpmfile.*` at the root, and that the root `pnpm-workspace.yaml` and `package.json` set none of `pnpmfile`, `globalPnpmfile` and `configDependencies` (letter case does not matter). The run stops if one does: the token is handed over only for the moment of a publish (below), and nothing in the project may change auth or run code while it exists. Every pnpm call also gets `--ignore-pnpmfile`. A symbolic link where the run reads a package's `package.json` or `README.md` (or in `.publish/`) stops it too.
 - Have an npm token that may publish the `@behivetech` packages, in the environment as `NPM_TOKEN` (the safer source, see "The token"), or else as the `//registry.npmjs.org/:_authToken` line of `~/.npmrc` (what `npm login` writes).
-- A dry run needs `scripts/lib/layout.mjs`, which the publish scripts import: until the first copy of the packages into this repository brings it, `pnpm publish:updated --dry-run` cannot start.
 
 ### Run it
 
@@ -70,7 +69,9 @@ The token comes from `NPM_TOKEN` when it is set, else from `~/.npmrc`. Prefer `N
 
 What the empty config does and does not do: install and build run with npm's user config pointed at an empty file, so npm and pnpm do not load `~/.npmrc` and its token. It does not hide files from a package script, which can still read `~/.npmrc` by path, and pnpm keeps reading its own global auth file (`auth.ini` in its config folder) whatever the user config says. Install and build run the packages' own scripts, so run the command only on a checkout of `main` that you trust.
 
-Each `pnpm publish` gets a temporary npmrc that holds the token and exists only while that publish runs, and runs with `--ignore-scripts` and a `--registry https://registry.npmjs.org/` argument. The temporary folder is removed when the run ends, fails or is interrupted with Ctrl-C, `SIGTERM` or `SIGHUP`, and each real run removes folders an earlier run left behind. A run killed outright (`kill -9`, power loss) cannot clean up: the npmrc with the token stays in the temporary folder (readable only by you) until the next real run starts, so delete the `bht-publish-*` folder in your temporary directory yourself if you will not run again soon.
+Each `pnpm publish` gets a temporary npmrc that holds the token, in a folder made only for that publish and removed right after it, and runs with `--ignore-scripts`, `--ignore-pnpmfile` and a `--registry https://registry.npmjs.org/` argument. Install and build never see that folder: they get another one, which holds only the empty config. The empty config's folder is removed when the run ends, fails or is interrupted with Ctrl-C, `SIGTERM` or `SIGHUP`. Folder names are `bht-publish-<process id>-...`, and each real run removes the folders whose process is gone, never another running clone's. A run killed outright (`kill -9`, power loss) cannot clean up: a token folder stays in the temporary folder (readable only by you) until the next real run starts, so delete the `bht-publish-*` folder in your temporary directory yourself if you will not run again soon.
+
+The risk that remains: a package script that install or build runs can start a process that outlives it and watches the temporary folder for the next token file. Closing that fully needs npm trusted publishing (OIDC) from CI, so that no token exists on a laptop; that is the owner's decision, and until then run the command only on a checkout of `main` that you trust.
 
 ### Resuming and interruptions
 

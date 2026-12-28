@@ -77,7 +77,7 @@ export const writeRecordFile = (file, data) => {
  * @param {string} root the repository root
  */
 export const assertStateUntracked = (root) => {
-  const tracked = execFileSync("git", ["ls-files", "--", STATE_FOLDER], {
+  const tracked = execFileSync("git", ["ls-files", "--", `:(icase)${STATE_FOLDER}`], {
     cwd: root,
     encoding: "utf8",
   }).trim();

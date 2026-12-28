@@ -55,11 +55,12 @@ const buildAndPublish = async (ctx, first, token, head, release) => {
   await withSession(
     {
       tmp: ctx.tmp,
-      onClose: () => {
+      onClose: (reason) => {
         try {
           restorePrepared(ctx.root);
         } finally {
-          release();
+          // The lock stays until the final survey and the tags are done; only a signal ends the whole run here.
+          if (reason === "signal") release();
         }
       },
     },

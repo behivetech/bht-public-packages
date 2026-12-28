@@ -14,19 +14,23 @@ import { currentRecord } from "./run-record.mjs";
 /** How many tags a dry run lists by name. */
 const TAGS_SHOWN = 5;
 
+/** Passed to every pnpm call: a `pnpmfile` the sync copied in must not run, whatever the workspace file says. */
+const IGNORE_PNPMFILE = "--ignore-pnpmfile";
+
 const trimSlashes = (url) => url.replace(/\/+$/, "");
 
 /** Installs from the lockfile and builds only the packages to publish and what they need, from a clean `dist/`. The built set is kept: nothing else is published. */
 export const installAndBuild = (ctx, ordered, emptyConfig) => {
   const env = configEnv(emptyConfig);
   const closure = buildClosure(ordered, ctx.manifests);
-  ctx.run("pnpm", ["install", "--frozen-lockfile"], { env });
+  ctx.run("pnpm", ["install", "--frozen-lockfile", IGNORE_PNPMFILE], { env });
   closure.forEach((name) =>
     rmSync(join(ctx.dirs.get(name), "dist"), { recursive: true, force: true }),
   );
   ctx.run(
     "pnpm",
     [
+      IGNORE_PNPMFILE,
       "-r",
       ...ordered.flatMap((name) => ["--filter", `${name}...`]),
       "run",
@@ -46,27 +50,24 @@ export const assertBuilt = (ctx, name) => {
   }
 };
 
-/** The `pnpm publish` call: no lifecycle scripts run while the token's npmrc exists. */
+/** The `pnpm publish` call: no lifecycle scripts and no pnpmfile run while the token's npmrc exists. */
 const publishCommand = (ctx, session, token, name) =>
   withTokenFile(
-    {
-      file: session.tokenConfig,
-      host: new URL(ctx.registry).host,
-      token,
-    },
-    () =>
+    { tmp: session.tmp, host: new URL(ctx.registry).host, token },
+    (file) =>
       ctx.run(
         "pnpm",
         [
           "publish",
           "--no-git-checks",
           "--ignore-scripts",
+          IGNORE_PNPMFILE,
           "--access",
           "public",
           "--registry",
           `${trimSlashes(ctx.registry)}/`,
         ],
-        { env: configEnv(session.tokenConfig), cwd: ctx.dirs.get(name) },
+        { env: configEnv(file), cwd: ctx.dirs.get(name) },
       ),
   );
 
