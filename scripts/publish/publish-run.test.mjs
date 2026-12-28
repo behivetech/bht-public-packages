@@ -63,6 +63,7 @@ const run = (s, clock, options = { batch: 9, dryRun: false }, extra = {}) => {
         now: clock.now,
         sleep: clock.sleep,
         requestTimeoutMs: extra.requestTimeoutMs,
+        registry: s.registry.url,
       });
       return { lines };
     } catch (error) {

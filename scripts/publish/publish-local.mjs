@@ -2,10 +2,13 @@ import { MAX_PER_BATCH } from "./publish-batches.mjs";
 
 /**
  * Helpers of `publish-updated.mjs` that are not about planning: the run's
- * arguments, the record it keeps, the tags it creates and the npmjs token it
- * reads (the record file itself: `record-file.mjs`). The planning lives in
- * `publish-batches.mjs`.
+ * arguments, the record it keeps and the tags it creates (the record file
+ * itself: `record-file.mjs`; the token: `npm-token.mjs`). The planning lives
+ * in `publish-batches.mjs`.
  */
+
+/** `--batch=N`, the one-argument spelling of the batch size. */
+const BATCH_PREFIX = "--batch=";
 
 /**
  * Reads `publish:updated` arguments.
@@ -18,8 +21,9 @@ export const parseArgs = (argv) => {
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--dry-run") options.dryRun = true;
-    else if (arg === "--batch" || arg.startsWith("--batch=")) {
-      const value = arg === "--batch" ? argv[(index += 1)] : arg.slice(8);
+    else if (arg === "--batch" || arg.startsWith(BATCH_PREFIX)) {
+      const value =
+        arg === "--batch" ? argv[(index += 1)] : arg.slice(BATCH_PREFIX.length);
       const size = Number(value);
       if (!Number.isInteger(size) || size < 1 || size > MAX_PER_BATCH) {
         throw new Error(
@@ -33,7 +37,7 @@ export const parseArgs = (argv) => {
 };
 
 /**
- * The git tags to create after a publish, in the format changesets uses
+ * The git tags to create after a publish, `<name>@<version>`
  * (`@scope/name@1.2.0`): one per version this tool published (this run, or an
  * interrupted earlier run on the same commit) that the registry serves and
  * that has no tag yet. A version published some other way is left alone; one
@@ -51,70 +55,81 @@ export const tagsToCreate = (packages, onRegistry, existingTags) =>
     .filter((tag) => !existingTags.has(tag))
     .sort();
 
-/**
- * The auth token an npmrc holds for one registry host, or undefined. A value
- * that names an environment variable (`${NPM_TOKEN}`) is not a token.
- *
- * @param {string} text npmrc contents
- * @param {string} host e.g. `registry.npmjs.org`
- * @returns {string | undefined}
- */
-export const npmrcToken = (text, host) => {
-  const key = `//${host}/:_authToken`;
-  const value = text
-    .split(/\r?\n/)
-    .map((line) => line.split("="))
-    .find(([name]) => name.trim() === key)
-    ?.slice(1)
-    .join("=")
-    .trim();
-  return value && !value.includes("${") ? value : undefined;
-};
+/** Keeps the names that are a string and a public workspace package; anything else is dropped. */
+const knownNames = (list, known) =>
+  Array.isArray(list)
+    ? list.filter((name) => typeof name === "string" && known.has(name))
+    : [];
 
-/**
- * Reads `NPM_TOKEN` and removes it from the environment, so no child process
- * (git, pnpm, node) inherits it; the publish step hands it to pnpm only
- * through a temporary npmrc.
- *
- * @param {Record<string, string | undefined>} [env]
- * @returns {string | undefined}
- */
-export const takeToken = (env = process.env) => {
-  const token = env.NPM_TOKEN;
-  delete env.NPM_TOKEN;
-  return token === "" ? undefined : token;
-};
+/** Keeps `name -> version` entries of a map for the given names, when the version is a string. */
+const knownVersions = (map, names) =>
+  Object.fromEntries(
+    Object.entries(map !== null && typeof map === "object" ? map : {}).filter(
+      ([name, version]) => names.includes(name) && typeof version === "string",
+    ),
+  );
 
 /**
  * The record a run keeps (`.publish/publish-record.json`, gitignored) and
- * resumes from: every package it published, which is what gets tagged. A run
- * on the same commit (a resumed one) adds to the earlier record; another
- * commit starts a new one. Only names of public workspace packages (`known`)
- * are kept, from the file and from the run alike, and anything in the file
- * that is not a list of strings is dropped: the file is never trusted to name
- * a package or a tag.
+ * resumes from: every package it published and the version of each, which is
+ * what gets tagged. A run on the same commit (a resumed one) adds to the
+ * earlier record; another commit starts a new one (`untaggedFromEarlierRun`
+ * says what that leaves behind). Only names of public workspace packages
+ * (`known`) are kept, from the file and from the run alike, and anything in
+ * the file that is not a list of strings is dropped: the file is never
+ * trusted to name a package or a tag.
  *
  * @param {unknown} previous the parsed file, if any
  * @param {string} head the commit being published
- * @param {{ published?: string[] }} run names this run published
+ * @param {{ published?: string[], versions?: Record<string, string> }} run names (and their versions) this run published
  * @param {Set<string>} known the public workspace package names
- * @returns {{ head: string, published: string[] }}
+ * @returns {{ head: string, published: string[], versions: Record<string, string> }}
  */
-export const runRecord = (previous, head, { published = [] }, known) => {
+export const runRecord = (
+  previous,
+  head,
+  { published = [], versions = {} },
+  known,
+) => {
   const same = previous?.head === head;
-  const names = (list) =>
-    Array.isArray(list)
-      ? list.filter((name) => typeof name === "string" && known.has(name))
-      : [];
+  const names = [
+    ...new Set([
+      ...knownNames(same ? previous.published : [], known),
+      ...knownNames(published, known),
+    ]),
+  ];
   return {
     head,
-    published: [
-      ...new Set([
-        ...names(same ? previous.published : []),
-        ...names(published),
-      ]),
-    ],
+    published: names,
+    versions: knownVersions(
+      { ...(same ? previous.versions : {}), ...versions },
+      names,
+    ),
   };
+};
+
+/**
+ * What an earlier run on another commit published and never tagged. The
+ * record on disk is replaced when HEAD changes, so a version it names that
+ * has no tag would otherwise stay untagged for good.
+ *
+ * @param {unknown} previous the parsed record file, if any
+ * @param {string} head the commit being published
+ * @param {Set<string>} known the public workspace package names
+ * @param {Set<string>} existingTags `git tag -l` output
+ * @returns {{ head: string, tags: string[] } | undefined} undefined when nothing is left untagged
+ */
+export const untaggedFromEarlierRun = (previous, head, known, existingTags) => {
+  const earlier = typeof previous?.head === "string" ? previous.head : head;
+  const names = earlier === head ? [] : knownNames(previous.published, known);
+  const tags = names
+    .map((name) =>
+      typeof previous.versions?.[name] === "string"
+        ? `${name}@${previous.versions[name]}`
+        : name,
+    )
+    .filter((tag) => !existingTags.has(tag));
+  return tags.length > 0 ? { head: earlier, tags } : undefined;
 };
 
 /** The repository's tags, from `git tag -l`. */
@@ -133,8 +148,10 @@ export const gitTags = (capture) =>
 export const createTags = (tags, run, log = console.log) => {
   if (tags.length === 0) {
     log("Tags: nothing new to tag.");
-    return;
+  } else {
+    tags.forEach((tag) => run("git", ["tag", "-a", tag, "-m", tag]));
+    log(
+      `Created ${tags.length} tag(s). Push them with: git push origin --tags`,
+    );
   }
-  tags.forEach((tag) => run("git", ["tag", "-a", tag, "-m", tag]));
-  log(`Created ${tags.length} tag(s). Push them with: git push origin --tags`);
 };

@@ -16,6 +16,9 @@ export const MAX_PER_BATCH = 9;
  */
 export const BATCH_GAP_SECONDS = 620;
 
+const SECONDS_PER_MINUTE = 60;
+const MS_PER_SECOND = 1000;
+
 /**
  * Splits a list into consecutive groups.
  *
@@ -108,14 +111,15 @@ export const buildClosure = (names, manifests) => {
   const found = new Set();
   const visit = (name) => {
     const manifest = manifests.get(name);
-    if (found.has(name) || manifest === undefined) return;
-    found.add(name);
-    [
-      "dependencies",
-      "devDependencies",
-      "peerDependencies",
-      "optionalDependencies",
-    ].forEach((field) => Object.keys(manifest[field] ?? {}).forEach(visit));
+    if (!found.has(name) && manifest !== undefined) {
+      found.add(name);
+      [
+        "dependencies",
+        "devDependencies",
+        "peerDependencies",
+        "optionalDependencies",
+      ].forEach((field) => Object.keys(manifest[field] ?? {}).forEach(visit));
+    }
   };
   names.forEach(visit);
   return [...found];
@@ -123,7 +127,7 @@ export const buildClosure = (names, manifests) => {
 
 /** `m:ss` for a number of seconds, for the schedule printout. */
 export const formatDuration = (seconds) =>
-  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${String(seconds % SECONDS_PER_MINUTE).padStart(2, "0")}`;
 
 /**
  * Seconds still to wait before a new batch may publish: the gap counted from
@@ -144,7 +148,10 @@ export const waitSeconds = (
     ? 0
     : Math.max(
         0,
-        Math.ceil((newestPublishMs + gapSeconds * 1000 - nowMs) / 1000),
+        Math.ceil(
+          (newestPublishMs + gapSeconds * MS_PER_SECOND - nowMs) /
+            MS_PER_SECOND,
+        ),
       );
 
 /**

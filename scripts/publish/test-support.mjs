@@ -1,19 +1,10 @@
 import { execFileSync, spawn } from "node:child_process";
-import {
-  chmodSync,
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { createServer } from "node:http";
-import { tmpdir } from "node:os";
+import { copyFileSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { installPnpmStub } from "./test-pnpm-stub.mjs";
+import { startRegistry } from "./test-registry.mjs";
+import { tempDir } from "./test-temp.mjs";
 
 /**
  * What the publish tests build their world from: a temporary workspace (a git
@@ -25,29 +16,20 @@ import { pathToFileURL } from "node:url";
  */
 
 const HERE = import.meta.dirname;
-const SKIPPED = new Set(["test-support.mjs"]);
+/** The helpers of the tests themselves (`test-*.mjs`): not scripts, so a workspace does not carry them. */
+const TEST_HELPER = /^test-/;
 export const SCOPE = "acme";
 export const TOKEN = "npm_FAKE_token_for_tests_0123456789";
 
-const cleanups = [];
-process.on("exit", () => {
-  cleanups.forEach((path) => rmSync(path, { recursive: true, force: true }));
-});
+export { installPnpmStub, startRegistry, tempDir };
 
-/** A temporary folder that is removed when the test process ends. */
-export const tempDir = (prefix) => {
-  const dir = mkdtempSync(join(tmpdir(), prefix));
-  cleanups.push(dir);
-  return dir;
-};
-
-/** The scripts a workspace carries: every module of this folder except the tests and this file. */
+/** The scripts a workspace carries: every module of this folder except the tests and their helpers. */
 const scriptFiles = () =>
   readdirSync(HERE).filter(
     (file) =>
       file.endsWith(".mjs") &&
       !file.endsWith(".test.mjs") &&
-      !SKIPPED.has(file),
+      !TEST_HELPER.test(file),
   );
 
 /** Copies the publish scripts and the stand-in layout module into a workspace root. */
@@ -60,6 +42,10 @@ const copyScripts = (root) => {
   copyFileSync(
     join(HERE, "fixtures", "layout.mjs"),
     join(root, "scripts", "lib", "layout.mjs"),
+  );
+  copyFileSync(
+    join(HERE, "fixtures", "test-entry.mjs"),
+    join(root, "scripts", "publish", "test-entry.mjs"),
   );
 };
 
@@ -181,7 +167,7 @@ export const makeWorkspace = ({ packages, registry }) => {
   });
   writeFileSync(
     join(root, ".gitignore"),
-    "node_modules\ndist\n.publish/\n.npmrc\n",
+    "node_modules\ndist\n.publish\n.npmrc\n",
   );
   copyScripts(root);
   const dirs = new Map(
@@ -203,162 +189,6 @@ export const commitAll = (ws, message) => {
   git(ws.root, "push", "--quiet", "origin", "main");
 };
 
-/**
- * A stub npm registry on a local port. It serves `GET /<name>` with a
- * packument (`versions`, `time`) from `state.packages`, plus whatever the
- * `pnpm` stub reports as published (read from its file at each request, so
- * the test process can keep serving while a child runs).
- *
- * @param {{ packages?: Record<string, Record<string, string>>, failures?: Record<string, number | "hang">, publishedFile?: string }} state
- *   `packages`: name → version → ISO publish time. `failures`: name → HTTP status, or "hang" to never answer.
- */
-export const startRegistry = async (state = {}) => {
-  const { packages = {}, failures = {}, publishedFile } = state;
-  const requests = [];
-  const sockets = new Set();
-  const published = () =>
-    publishedFile && existsSync(publishedFile)
-      ? readFileSync(publishedFile, "utf8")
-          .split("\n")
-          .filter(Boolean)
-          .map((line) => JSON.parse(line))
-      : [];
-  const server = createServer((req, res) => {
-    const name = decodeURIComponent(
-      new URL(req.url, "http://x").pathname.slice(1),
-    );
-    requests.push(name);
-    if (failures[name] === "hang") return;
-    if (failures[name] !== undefined) {
-      res.statusCode = failures[name];
-      res.end("{}");
-      return;
-    }
-    const versions = { ...(packages[name] ?? {}) };
-    published()
-      .filter((entry) => entry.name === name)
-      .forEach((entry) => {
-        versions[entry.version] = new Date(entry.at).toISOString();
-      });
-    if (Object.keys(versions).length === 0) {
-      res.statusCode = 404;
-      res.end("{}");
-      return;
-    }
-    const stamps = Object.values(versions);
-    res.setHeader("content-type", "application/json");
-    res.end(
-      JSON.stringify({
-        name,
-        versions: Object.fromEntries(Object.keys(versions).map((v) => [v, {}])),
-        time: { created: stamps[0], ...versions, modified: stamps.at(-1) },
-      }),
-    );
-  });
-  server.on("connection", (socket) => {
-    sockets.add(socket);
-    socket.on("close", () => sockets.delete(socket));
-  });
-  await new Promise((done) => server.listen(0, "127.0.0.1", done));
-  return {
-    url: `http://127.0.0.1:${server.address().port}`,
-    requests,
-    close: () =>
-      new Promise((done) => {
-        sockets.forEach((socket) => socket.destroy());
-        server.close(done);
-      }),
-  };
-};
-
-const PNPM_STUB = `#!/usr/bin/env node
-"use strict";
-const fs = require("node:fs");
-const path = require("node:path");
-const args = process.argv.slice(2);
-const log = process.env.STUB_LOG;
-const userconfig = process.env.npm_config_userconfig;
-const read = (file) => {
-  try { return fs.readFileSync(file, "utf8"); } catch { return null; }
-};
-const entry = {
-  args,
-  cwd: process.cwd(),
-  env: process.env,
-  userconfig,
-  npmrc: userconfig ? read(userconfig) : null,
-  at: Date.now(),
-};
-const isPublish = args[0] === "publish";
-if (isPublish) {
-  const manifest = JSON.parse(read(path.join(process.cwd(), "package.json")));
-  entry.name = manifest.name;
-  entry.version = manifest.version;
-  entry.description = manifest.description ?? null;
-  entry.homepage = manifest.homepage ?? null;
-  entry.readme = read(path.join(process.cwd(), "README.md"));
-}
-if (args.includes("build")) {
-  const dists = [];
-  for (const category of fs.readdirSync("packages")) {
-    for (const name of fs.readdirSync(path.join("packages", category))) {
-      const dist = path.join("packages", category, name, "dist");
-      if (fs.existsSync(dist)) dists.push(dist);
-    }
-  }
-  entry.distBefore = dists;
-}
-fs.appendFileSync(log, JSON.stringify(entry) + "\\n");
-if (isPublish) {
-  const wait = Number(process.env.STUB_PUBLISH_DELAY_MS || 0);
-  if (wait > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, wait);
-  if (process.env.STUB_FAIL_PUBLISH === entry.name) {
-    console.error("stub pnpm: publish failed");
-    process.exit(1);
-  }
-  fs.appendFileSync(
-    process.env.STUB_PUBLISHED,
-    JSON.stringify({ name: entry.name, version: entry.version, at: Date.now() }) + "\\n",
-  );
-}
-`;
-
-/**
- * A `pnpm` stub on `PATH`. It appends one JSON line per call to `calls`
- * (arguments, directory, the whole environment, the npm config file it was
- * pointed at and that file's text) and, for `publish`, one line to
- * `published`, which the stub registry then serves.
- */
-export const installPnpmStub = () => {
-  const dir = tempDir("publish-stub-");
-  const bin = join(dir, "bin");
-  mkdirSync(bin);
-  const file = join(bin, "pnpm");
-  writeFileSync(file, PNPM_STUB);
-  chmodSync(file, 0o755);
-  const calls = join(dir, "calls.jsonl");
-  const published = join(dir, "published.jsonl");
-  writeFileSync(calls, "");
-  writeFileSync(published, "");
-  const read = (path) =>
-    readFileSync(path, "utf8")
-      .split("\n")
-      .filter(Boolean)
-      .map((line) => JSON.parse(line));
-  return {
-    bin,
-    calls,
-    published,
-    readCalls: () => read(calls),
-    readPublished: () => read(published),
-    env: {
-      PATH: `${bin}:${process.env.PATH}`,
-      STUB_LOG: calls,
-      STUB_PUBLISHED: published,
-    },
-  };
-};
-
 /** A fake home folder, with a `.npmrc` when given text. */
 export const fakeHome = (npmrc) => {
   const home = tempDir("publish-home-");
@@ -366,21 +196,32 @@ export const fakeHome = (npmrc) => {
   return home;
 };
 
+/** The command as the tests run it: `publish-updated.mjs` plus the stub registry (`fixtures/test-entry.mjs`). */
+const TEST_ENTRY = "test-entry.mjs";
+/** The command itself, which only ever publishes to npmjs. */
+export const REAL_ENTRY = "publish-updated.mjs";
+
 /**
- * Runs `publish-updated.mjs` of a workspace as a child process.
+ * Runs the command of a workspace as a child process.
  *
  * @returns {Promise<{ code: number | null, signal: string | null, stdout: string, stderr: string, output: string }>}
  */
-export const runEntry = (ws, args, env) => startEntry(ws, args, env).done;
+export const runEntry = (ws, args, env, entry) =>
+  startEntry(ws, args, env, entry).done;
 
-/** Starts `publish-updated.mjs` of a workspace and returns the child and a promise for its end. */
-export const startEntry = (ws, args, env) => {
+/** Starts the command of a workspace (`entry`: `TEST_ENTRY` unless the real one is asked for) and returns the child and a promise for its end. */
+export const startEntry = (ws, args, env, entry = TEST_ENTRY) => {
   const child = spawn(
     process.execPath,
-    [join(ws.root, "scripts", "publish", "publish-updated.mjs"), ...args],
+    [join(ws.root, "scripts", "publish", entry), ...args],
     {
       cwd: ws.root,
-      env: { ...process.env, ...gitEnv(), ...env },
+      env: {
+        ...process.env,
+        ...gitEnv(),
+        BHT_TEST_REGISTRY: ws.registry,
+        ...env,
+      },
     },
   );
   let stdout = "";

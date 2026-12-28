@@ -38,8 +38,9 @@ For the maintainers who release the packages. `pnpm publish:updated` publishes e
 ### Before a run
 
 - Check out `main`, up to date with `origin/main`, with no uncommitted changes. A real run stops, in one line, otherwise.
-- Make sure no `.npmrc` sits at the repository root or in a package. The run stops if one does: the token is handed over only for the moment of a publish (below).
-- Have an npm token that may publish the `@behivetech` packages, either in the environment as `NPM_TOKEN` or as the `//registry.npmjs.org/:_authToken` line of `~/.npmrc` (what `npm login` writes).
+- Make sure no `.npmrc` sits at the repository root or in a package, and no `.pnpmfile.*` at the root. The run stops if one does: the token is handed over only for the moment of a publish (below), and nothing in the project may change auth or run code while it exists. A symbolic link where the run reads a package's `package.json` or `README.md` (or in `.publish/`) stops it too.
+- Have an npm token that may publish the `@behivetech` packages, in the environment as `NPM_TOKEN` (the safer source, see "The token"), or else as the `//registry.npmjs.org/:_authToken` line of `~/.npmrc` (what `npm login` writes).
+- A dry run needs `scripts/lib/layout.mjs`, which the publish scripts import: until the first copy of the packages into this repository brings it, `pnpm publish:updated --dry-run` cannot start.
 
 ### Run it
 
@@ -52,10 +53,10 @@ The dry run prints what would go out, in which batch and at what time, and publi
 
 1. asks npmjs which versions it lacks, and puts each package after the unpublished packages it depends on;
 2. installs from the lockfile and builds only the packages it will publish and what they need, each from an empty `dist/`;
-3. publishes one package at a time. For each, it writes the package's description (the first paragraph of its README), its homepage (the package's page on [platform.behivetech.com](https://platform.behivetech.com)) and a `Docs:` line into the package for the publish, and puts the files back right after. Set `BHT_DOCS_SITE_URL` to use another docs address;
+3. publishes one package at a time, only ones it built, with `--ignore-scripts`. For each, it writes the package's description (the first paragraph of its README), its homepage (the package's page on [platform.behivetech.com](https://platform.behivetech.com)) and a `Docs:` line into the package for the publish, and puts the files back right after. Set `BHT_DOCS_SITE_URL` to use another docs address;
 4. creates the tag `<name>@<version>` for each version it published (for example `@behivetech/atoms.button@1.2.0`), once npm serves it.
 
-Run one publish at a time.
+The run keeps `.publish/lock` for its whole length, a dry run included, so a second run started beside it stops in one line. The lock of a run that was killed is taken over by the next run. Before each package the run looks at the checkout again: the same commit, at `origin/main`, with a clean tree; if a sync changed it during the wait, the run stops before publishing more.
 
 ### Batches and the wait
 
@@ -63,11 +64,17 @@ npmjs locks an account that publishes many packages at once, so a run publishes 
 
 ### The token
 
-The token is read once, removed from the process environment, and never printed. Install and build run with an empty npm config, so no package script sees it. Each `pnpm publish` gets a temporary npmrc that holds the token and exists only while that publish runs (and a `--registry https://registry.npmjs.org/` argument). The temporary folder is removed when the run ends, fails or is interrupted, and each start removes folders an earlier run left behind.
+Publishing goes to https://registry.npmjs.org only: `registry.config.json` may name no other registry, and the token is meant for that host alone. Names outside the `@behivetech/` scope, and two packages with one name, stop the run.
+
+The token comes from `NPM_TOKEN` when it is set, else from `~/.npmrc`. Prefer `NPM_TOKEN` (a token that may publish only these packages, set for the one command): `~/.npmrc` keeps the token in a file that any script run on this machine can read by path. It is read once, removed from the process environment together with `NODE_AUTH_TOKEN` and the `npm_config_*` variables that carry an auth token, and never printed.
+
+What the empty config does and does not do: install and build run with npm's user config pointed at an empty file, so npm and pnpm do not load `~/.npmrc` and its token. It does not hide files from a package script, which can still read `~/.npmrc` by path, and pnpm keeps reading its own global auth file (`auth.ini` in its config folder) whatever the user config says. Install and build run the packages' own scripts, so run the command only on a checkout of `main` that you trust.
+
+Each `pnpm publish` gets a temporary npmrc that holds the token and exists only while that publish runs, and runs with `--ignore-scripts` and a `--registry https://registry.npmjs.org/` argument. The temporary folder is removed when the run ends, fails or is interrupted with Ctrl-C, `SIGTERM` or `SIGHUP`, and each real run removes folders an earlier run left behind. A run killed outright (`kill -9`, power loss) cannot clean up: the npmrc with the token stays in the temporary folder (readable only by you) until the next real run starts, so delete the `bht-publish-*` folder in your temporary directory yourself if you will not run again soon.
 
 ### Resuming and interruptions
 
-- Run the command again after a failure. It skips what is out, waits out the gap and carries on. What a run published is kept in `.publish/publish-record.json` (not tracked) so a resumed run tags every version it published, and a version npm has accepted but does not list yet is waited for, never published twice.
+- Run the command again after a failure. It skips what is out, waits out the gap and carries on. What a run published, and the version of each, is kept in `.publish/publish-record.json` (not tracked) so a resumed run on the same commit tags every version it published, and a version npm has accepted but does not list yet is waited for, never published twice. If HEAD changed since a run that was cut off, versions that run published and never tagged are not tagged at the new commit: the run stops and names them with the `git tag -a <tag> <commit>` to run (delete the record file when they are tagged already).
 - Ctrl-C ends the run and restores the files. A `SIGTERM` or `SIGHUP` sent to Node alone is handled when the `pnpm publish` that is running returns, so the publish in flight finishes first.
 - If the run is killed outright (for example `kill -9`), package files may stay rewritten. The next run stops with one line that names the command to put them back: `node scripts/publish/prepare-publish.mjs --restore`.
 

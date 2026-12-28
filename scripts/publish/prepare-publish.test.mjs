@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import {
@@ -124,4 +130,30 @@ test("restorePrepared writes only package.json and README.md files inside the re
   assert.equal(read("packages/atoms/a/README.md"), "# restored\n");
   assert.equal(readFileSync(outside, "utf8"), "untouched");
   assert.notEqual(read("scripts/publish/publish-run.mjs"), "planted");
+});
+
+test("prepareForPublish reads only the folders it is given, and stops before a write when one of them has a linked README", async () => {
+  const { ws, prepare, read } = await workspace();
+  const outside = join(dirname(ws.root), "outside.md");
+  writeFileSync(outside, "# outside\n\nOutside text.\n");
+  const readmeB = join(ws.dirs.get(packageName(B)), "README.md");
+  rmSync(readmeB);
+  symlinkSync(outside, readmeB);
+  // B's link is not in the folders asked for, so it is never read.
+  assert.equal(
+    prepare.prepareForPublish(ws.root, [packageName(A)], ws.dirs),
+    2,
+  );
+  prepare.restorePrepared(ws.root);
+  // Asked for, it stops, and writes nothing.
+  assert.throws(
+    () => prepare.prepareForPublish(ws.root, [packageName(B)], ws.dirs),
+    /symbolic link/,
+  );
+  assert.equal(prepare.hasPreparedState(ws.root), false);
+  assert.equal(readFileSync(outside, "utf8"), "# outside\n\nOutside text.\n");
+  assert.equal(
+    read("packages/atoms/a/package.json").includes("description"),
+    false,
+  );
 });

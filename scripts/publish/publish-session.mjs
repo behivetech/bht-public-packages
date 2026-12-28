@@ -19,7 +19,27 @@ import { join } from "node:path";
 /** The fixed start of the folder name; each run removes folders a killed run left behind. */
 export const SESSION_PREFIX = "bht-publish-";
 
+/** The signals that end a run, with their numbers: the exit code is 128 plus the number. */
 const SIGNALS = { SIGHUP: 1, SIGINT: 2, SIGTERM: 15 };
+const EXIT_CODE_SIGNAL_BASE = 128;
+const OWNER_ONLY_FILE = 0o600;
+
+/**
+ * The environment for a child, with npm's user config pointed at one file.
+ * That file hides the maintainer's own `~/.npmrc` from npm and pnpm; it does
+ * not hide pnpm's own global auth file, and a script can still read files by
+ * path (README.md, "The token").
+ *
+ * @param {string} file the npmrc the child is to read
+ * @returns {Record<string, string | undefined>}
+ */
+export const configEnv = (file) => {
+  const inherited = { ...process.env };
+  Object.keys(inherited)
+    .filter((key) => key.toLowerCase() === "npm_config_userconfig")
+    .forEach((key) => delete inherited[key]);
+  return { ...inherited, npm_config_userconfig: file };
+};
 
 /**
  * Removes the session folders an earlier run that was killed left in `tmp`.
@@ -57,15 +77,16 @@ export const withSession = async ({ tmp = tmpdir(), onClose }, work) => {
   const dir = mkdtempSync(join(tmp, SESSION_PREFIX));
   const emptyConfig = join(dir, "empty.npmrc");
   const tokenConfig = join(dir, "publish.npmrc");
-  writeFileSync(emptyConfig, "", { mode: 0o600 });
+  writeFileSync(emptyConfig, "", { mode: OWNER_ONLY_FILE });
   let closed = false;
   const close = () => {
-    if (closed) return;
-    closed = true;
-    try {
-      rmSync(dir, { recursive: true, force: true });
-    } finally {
-      onClose?.();
+    if (!closed) {
+      closed = true;
+      try {
+        rmSync(dir, { recursive: true, force: true });
+      } finally {
+        onClose?.();
+      }
     }
   };
   const handlers = Object.entries(SIGNALS).map(([signal, code]) => {
@@ -73,7 +94,7 @@ export const withSession = async ({ tmp = tmpdir(), onClose }, work) => {
       try {
         close();
       } finally {
-        process.exit(128 + code);
+        process.exit(EXIT_CODE_SIGNAL_BASE + code);
       }
     };
     process.on(signal, handler);
@@ -97,7 +118,9 @@ export const withSession = async ({ tmp = tmpdir(), onClose }, work) => {
  * @returns {T}
  */
 export const withTokenFile = ({ file, host, token }, publish) => {
-  writeFileSync(file, `//${host}/:_authToken=${token}\n`, { mode: 0o600 });
+  writeFileSync(file, `//${host}/:_authToken=${token}\n`, {
+    mode: OWNER_ONLY_FILE,
+  });
   try {
     return publish();
   } finally {

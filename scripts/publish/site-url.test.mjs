@@ -5,6 +5,20 @@ import { docsUrl, siteUrl } from "./site-url.mjs";
 const config = { site: { url: "https://platform.example.test" } };
 
 describe("siteUrl", () => {
+  it("checks the config's address like the variable's: https, no credentials, query or fragment", () => {
+    for (const url of [
+      "http://platform.example.test",
+      "https://user:pass@platform.example.test",
+      "https://platform.example.test/?x=1",
+      "not a url",
+    ]) {
+      assert.throws(
+        () => siteUrl({ env: {}, config: { site: { url } } }),
+        /registry\.config\.json site\.url must be an absolute https:\/\/ URL/,
+      );
+    }
+  });
+
   it("uses the config value when the variable is unset", () => {
     assert.equal(siteUrl({ env: {}, config }), "https://platform.example.test");
   });

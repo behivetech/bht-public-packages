@@ -1,8 +1,4 @@
-import { readFileSync } from "node:fs";
-import { join, relative } from "node:path";
-import { packumentUrl, publicPackageNames } from "./first-versions.mjs";
-import { workspacePackageDirs } from "./package-dirs.mjs";
-import { isPublishedFolder } from "./publish-scope.mjs";
+import { packumentUrl } from "./first-versions.mjs";
 
 /**
  * Runs `task` over `items` with at most `limit` in flight; results keep the
@@ -49,6 +45,14 @@ export const newestPublish = (times) => {
   return stamps.length === 0 ? null : Math.max(...stamps);
 };
 
+const HTTP_NOT_FOUND = 404;
+const HTTP_OK = 200;
+const HTTP_MULTIPLE_CHOICES = 300;
+
+/** Whether an HTTP status is a 2xx. */
+const isSuccess = (status) =>
+  status >= HTTP_OK && status < HTTP_MULTIPLE_CHOICES;
+
 /**
  * Where a package's local version stands on the registry: "new" (the package
  * was never published, 404), "update" (the package exists, this version does
@@ -60,41 +64,14 @@ export const newestPublish = (times) => {
  * @returns {"new" | "update" | "published" | "unknown"}
  */
 export const versionState = (status, packument, version) => {
-  if (status === 404) return "new";
-  if (status < 200 || status >= 300) return "unknown";
-  return Object.hasOwn(packument?.versions ?? {}, version)
-    ? "published"
-    : "update";
-};
-
-const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
-
-/**
- * The public registry and every public workspace package, read from disk.
- *
- * Only a package under `packages/` can be public, whatever its own manifest
- * says: `names` leaves out the rest. `dirs` and `manifests` still hold every
- * package of `packages/` and `packages-local/`, because a published package's
- * dependencies are ordered and built from them; nothing publishes a name that
- * is not in `names`.
- *
- * @param {string} root repository root
- * @returns {{ registry: string, names: string[], dirs: Map<string, string>, manifests: Map<string, object> }}
- */
-export const loadPublicPackages = (root) => {
-  const config = readJson(join(root, "registry.config.json"));
-  const registry = config.npmRegistry ?? "https://registry.npmjs.org";
-  const dirs = new Map();
-  const manifests = new Map();
-  const published = [];
-  workspacePackageDirs(root).forEach((dir) => {
-    const manifest = readJson(join(dir, "package.json"));
-    dirs.set(manifest.name, dir);
-    manifests.set(manifest.name, manifest);
-    if (isPublishedFolder(relative(root, dir))) published.push(manifest);
-  });
-  const names = publicPackageNames(published, registry);
-  return { registry, names, dirs, manifests };
+  let state = "unknown";
+  if (status === HTTP_NOT_FOUND) state = "new";
+  else if (isSuccess(status)) {
+    state = Object.hasOwn(packument?.versions ?? {}, version)
+      ? "published"
+      : "update";
+  }
+  return state;
 };
 
 /** Packument questions in flight at once. */
@@ -107,6 +84,24 @@ const fetchPackument = (registry, name, timeoutMs = REQUEST_TIMEOUT_MS) =>
   fetch(`${packumentUrl(registry, name)}?t=${Date.now()}`, {
     signal: AbortSignal.timeout(timeoutMs),
   });
+
+/** One package's answer: its state, the status and the `time` of its packument. No answer is "unknown", never "not published". */
+const askPackage = async (registry, name, version, timeoutMs) => {
+  let answer = { name, state: "unknown", status: "no answer", time: undefined };
+  try {
+    const res = await fetchPackument(registry, name, timeoutMs);
+    const packument = isSuccess(res.status) ? await res.json() : undefined;
+    answer = {
+      name,
+      state: versionState(res.status, packument, version),
+      status: res.status,
+      time: packument?.time,
+    };
+  } catch (error) {
+    if (error?.name === "TimeoutError") answer.status = "timeout";
+  }
+  return answer;
+};
 
 /**
  * One round of registry questions, at most 8 at a time: which public
@@ -126,19 +121,9 @@ export const inspectPackages = async (
   versionOf,
   timeoutMs = REQUEST_TIMEOUT_MS,
 ) => {
-  const answers = await mapLimit(names, QUERY_CONCURRENCY, async (name) => {
-    try {
-      const res = await fetchPackument(registry, name, timeoutMs);
-      const ok = res.status >= 200 && res.status < 300;
-      const packument = ok ? await res.json() : undefined;
-      const state = versionState(res.status, packument, versionOf(name));
-      return { name, state, status: res.status, time: packument?.time };
-    } catch (error) {
-      // No answer is not "not published": it is unknown, and stops the run.
-      const status = error?.name === "TimeoutError" ? "timeout" : "no answer";
-      return { name, state: "unknown", status, time: undefined };
-    }
-  });
+  const answers = await mapLimit(names, QUERY_CONCURRENCY, (name) =>
+    askPackage(registry, name, versionOf(name), timeoutMs),
+  );
   const named = (...states) =>
     answers.filter((a) => states.includes(a.state)).map((a) => a.name);
   return {
@@ -175,8 +160,7 @@ const askServed = async (ask, registry, name, version) => {
   let answer = { served: false, problem: "the version is not listed" };
   try {
     const res = await ask(registry, name);
-    const ok = res.status >= 200 && res.status < 300;
-    const packument = ok ? await res.json() : undefined;
+    const packument = isSuccess(res.status) ? await res.json() : undefined;
     const state = versionState(res.status, packument, version);
     if (state === "published") answer = { served: true };
     else if (state === "unknown") answer.problem = `HTTP ${res.status}`;

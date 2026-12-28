@@ -1,5 +1,5 @@
+import { execFileSync } from "node:child_process";
 import {
-  lstatSync,
   mkdirSync,
   readFileSync,
   renameSync,
@@ -7,26 +7,22 @@ import {
   writeFileSync,
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
+import { inspectPath } from "./safe-files.mjs";
 
 /**
- * The run record of `pnpm publish:updated` on disk
- * (`.publish/publish-record.json`, gitignored): read and written without
- * ever going through a symbolic link, and written atomically.
+ * The files `pnpm publish:updated` keeps in `.publish/` (gitignored): read and
+ * written without ever going through a symbolic link, and written atomically.
+ * A file in that folder that git tracks is refused: it came from a commit, not
+ * from a run.
  */
 
-/** Throws when the path exists and is a symbolic link; a missing path is fine. */
-const refuseSymlink = (path) => {
-  let stats;
-  try {
-    stats = lstatSync(path);
-  } catch (error) {
-    if (error.code === "ENOENT") return;
-    throw error;
-  }
-  if (stats.isSymbolicLink()) {
-    throw new Error(`${path} is a symbolic link; refusing to use it.`);
-  }
-};
+/** Where the run's own files live, from the repository root. */
+export const STATE_FOLDER = ".publish";
+const OWNER_ONLY_FILE = 0o600;
+const OWNER_ONLY_FOLDER = 0o700;
+
+/** Stops when the file or the folder above it is a link; the folder above is the one under the root. */
+const refuseLinks = (file) => inspectPath(dirname(dirname(file)), file);
 
 /**
  * Reads a JSON record file; undefined when it is missing or not JSON. Refuses
@@ -36,13 +32,14 @@ const refuseSymlink = (path) => {
  * @returns {unknown}
  */
 export const readRecordFile = (file) => {
-  refuseSymlink(dirname(file));
-  refuseSymlink(file);
+  refuseLinks(file);
+  let record;
   try {
-    return JSON.parse(readFileSync(file, "utf8"));
+    record = JSON.parse(readFileSync(file, "utf8"));
   } catch {
-    return undefined;
+    record = undefined;
   }
+  return record;
 };
 
 /**
@@ -57,18 +54,36 @@ export const readRecordFile = (file) => {
  */
 export const writeRecordFile = (file, data) => {
   const dir = dirname(file);
-  refuseSymlink(dir);
-  mkdirSync(dir, { recursive: true, mode: 0o700 });
-  refuseSymlink(file);
+  refuseLinks(file);
+  mkdirSync(dir, { recursive: true, mode: OWNER_ONLY_FOLDER });
   const temp = join(dir, `.${basename(file)}.${process.pid}.${Date.now()}.tmp`);
   writeFileSync(temp, `${JSON.stringify(data, null, 2)}\n`, {
     flag: "wx",
-    mode: 0o600,
+    mode: OWNER_ONLY_FILE,
   });
   try {
     renameSync(temp, file);
   } catch (error) {
     rmSync(temp, { force: true });
     throw error;
+  }
+};
+
+/**
+ * Stops when git tracks anything in `.publish/`. A committed state file would
+ * make every run stop and ask for a restore that writes where the commit says.
+ * Fails closed: when git cannot answer, the run stops too.
+ *
+ * @param {string} root the repository root
+ */
+export const assertStateUntracked = (root) => {
+  const tracked = execFileSync("git", ["ls-files", "--", STATE_FOLDER], {
+    cwd: root,
+    encoding: "utf8",
+  }).trim();
+  if (tracked !== "") {
+    throw new Error(
+      `git tracks ${tracked.split("\n")[0]}; ${STATE_FOLDER}/ must hold only what a run writes (git rm --cached it).`,
+    );
   }
 };

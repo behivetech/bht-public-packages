@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import {
   COMPONENT_CATEGORIES,
@@ -6,17 +6,34 @@ import {
   PUBLISHED_ROOT,
   componentOf,
 } from "../lib/layout.mjs";
+import { inspectPath, readJsonFile } from "./safe-files.mjs";
 
-/** The visible subdirectories of a directory; a missing directory has none. */
-const visibleDirs = (dir) =>
-  existsSync(dir)
-    ? readdirSync(dir, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+/** The visible entries of a directory; a link among them is refused. */
+const visibleEntries = (root, dir) => {
+  const entries = readdirSync(dir, { withFileTypes: true }).filter(
+    (entry) => !entry.name.startsWith("."),
+  );
+  const linked = entries.find((entry) => entry.isSymbolicLink());
+  if (linked !== undefined) {
+    throw new Error(
+      `${relative(root, join(dir, linked.name))} is a symbolic link; refusing to use it.`,
+    );
+  }
+  return entries;
+};
+
+/** The visible subdirectories of a directory; a missing directory has none, and a link on its path or in it is refused. */
+const visibleDirs = (root, dir) =>
+  inspectPath(root, dir) === "directory"
+    ? visibleEntries(root, dir)
+        .filter((entry) => entry.isDirectory())
         .map((entry) => join(dir, entry.name))
         .sort()
     : [];
 
-const isPackage = (dir) => existsSync(join(dir, "package.json"));
+/** Whether a folder holds a package.json; a link there is refused. */
+const isPackage = (root, dir) =>
+  inspectPath(root, join(dir, "package.json")) === "file";
 
 /**
  * The registry's scope, `registry.config.json#scope`: the npm scope of the
@@ -27,9 +44,7 @@ const isPackage = (dir) => existsSync(join(dir, "package.json"));
  * @returns {string}
  */
 export const registryScope = (root) => {
-  const { scope } = JSON.parse(
-    readFileSync(join(root, "registry.config.json"), "utf8"),
-  );
+  const { scope } = readJsonFile(root, join(root, "registry.config.json"));
 
   if (typeof scope !== "string" || !scope)
     throw new Error('registry.config.json: "scope" is required.');
@@ -49,10 +64,12 @@ export const registryScope = (root) => {
 export const registryPackageDirs = (root) =>
   [...COMPONENT_CATEGORIES]
     .sort()
-    .flatMap((category) => visibleDirs(join(root, PUBLISHED_ROOT, category)))
+    .flatMap((category) =>
+      visibleDirs(root, join(root, PUBLISHED_ROOT, category)),
+    )
     .filter(
       (dir) =>
-        isPackage(dir) &&
+        isPackage(root, dir) &&
         componentOf(relative(root, dir).split(sep).join("/")) !== undefined,
     );
 
@@ -68,17 +85,15 @@ export const registryPackageDirs = (root) =>
 export const workspacePackageDirs = (root) => {
   const registry = registryPackageDirs(root);
   const listed = new Set(registry);
-  const published = visibleDirs(join(root, PUBLISHED_ROOT));
-  const local = visibleDirs(join(root, LOCAL_ROOT));
+  const published = visibleDirs(root, join(root, PUBLISHED_ROOT));
+  const local = visibleDirs(root, join(root, LOCAL_ROOT));
+  const below = (dirs) => dirs.flatMap((dir) => visibleDirs(root, dir));
 
   return [
     ...registry,
-    ...[
-      ...published,
-      ...published.flatMap(visibleDirs),
-      ...local,
-      ...local.flatMap(visibleDirs),
-    ].filter((dir) => isPackage(dir) && !listed.has(dir)),
+    ...[...published, ...below(published), ...local, ...below(local)].filter(
+      (dir) => isPackage(root, dir) && !listed.has(dir),
+    ),
   ];
 };
 

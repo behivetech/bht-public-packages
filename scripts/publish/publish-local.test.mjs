@@ -3,11 +3,10 @@ import { test } from "node:test";
 import {
   createTags,
   gitTags,
-  npmrcToken,
   parseArgs,
   runRecord,
   tagsToCreate,
-  takeToken,
+  untaggedFromEarlierRun,
 } from "./publish-local.mjs";
 
 test("parseArgs defaults, flags and refusals", () => {
@@ -23,7 +22,7 @@ test("parseArgs defaults, flags and refusals", () => {
   assert.throws(() => parseArgs(["--gap", "1"]), /Unknown argument/);
 });
 
-test("tagsToCreate tags only the published versions npm serves that have no tag, in the changesets format", () => {
+test("tagsToCreate tags only the published versions npm serves that have no tag, as name@version", () => {
   const packages = [
     { name: "@behivetech/atoms.button", version: "1.2.0" },
     { name: "@behivetech/atoms.card", version: "1.1.0" },
@@ -43,35 +42,6 @@ test("tagsToCreate tags only the published versions npm serves that have no tag,
   assert.deepEqual(tagsToCreate(packages, new Set(), existing), []);
 });
 
-test("npmrcToken reads the registry's token line and never a variable reference", () => {
-  const host = "registry.npmjs.org";
-  assert.equal(
-    npmrcToken(
-      `registry=https://registry.npmjs.org/\n//npm.pkg.github.com/:_authToken=other\n//registry.npmjs.org/:_authToken=abc123\n`,
-      host,
-    ),
-    "abc123",
-  );
-  assert.equal(
-    npmrcToken("  //registry.npmjs.org/:_authToken = x \r\n", host),
-    "x",
-  );
-  assert.equal(npmrcToken("//registry.npmjs.org/:_authToken=a=b", host), "a=b");
-  assert.equal(
-    npmrcToken("//registry.npmjs.org/:_authToken= x \r\n", host),
-    "x",
-  );
-  assert.equal(
-    npmrcToken("//registry.npmjs.org/:_authToken=${NPM_TOKEN}", host),
-    undefined,
-  );
-  assert.equal(
-    npmrcToken("//registry.npmjs.org/:_authToken=", host),
-    undefined,
-  );
-  assert.equal(npmrcToken("", host), undefined);
-});
-
 test("runRecord keeps an interrupted run's versions on the same commit, and starts over on another", () => {
   const known = new Set(["@a/x", "@a/u", "@a/y"]);
   const first = runRecord(
@@ -80,7 +50,11 @@ test("runRecord keeps an interrupted run's versions on the same commit, and star
     { published: ["@a/x", "@a/u"] },
     known,
   );
-  assert.deepEqual(first, { head: "abc", published: ["@a/x", "@a/u"] });
+  assert.deepEqual(first, {
+    head: "abc",
+    published: ["@a/x", "@a/u"],
+    versions: {},
+  });
   const resumed = runRecord(
     first,
     "abc",
@@ -92,6 +66,7 @@ test("runRecord keeps an interrupted run's versions on the same commit, and star
   assert.deepEqual(runRecord(first, "def", {}, known), {
     head: "def",
     published: [],
+    versions: {},
   });
 });
 
@@ -104,6 +79,7 @@ test("runRecord never trusts the file to name a package: unknown names and bad s
   assert.deepEqual(runRecord(planted, "abc", {}, known), {
     head: "abc",
     published: ["@a/x"],
+    versions: {},
   });
   assert.deepEqual(
     runRecord(
@@ -112,7 +88,7 @@ test("runRecord never trusts the file to name a package: unknown names and bad s
       { published: ["@a/x", "@other/y"] },
       known,
     ),
-    { head: "abc", published: ["@a/x"] },
+    { head: "abc", published: ["@a/x"], versions: {} },
   );
 });
 
@@ -135,10 +111,43 @@ test("createTags makes annotated tags and keeps them local; nothing for none", (
   );
 });
 
-test("takeToken reads the token variable and removes it, so no child inherits it", () => {
-  const vars = { NPM_TOKEN: "fake-token", PATH: "/bin" };
-  assert.equal(takeToken(vars), "fake-token");
-  assert.deepEqual(vars, { PATH: "/bin" });
-  assert.equal(takeToken(vars), undefined);
-  assert.equal(takeToken({ NPM_TOKEN: "" }), undefined);
+test("runRecord keeps the version of each package it published, for the names it keeps", () => {
+  const known = new Set(["@a/x", "@a/y"]);
+  const first = runRecord(
+    undefined,
+    "abc",
+    { published: ["@a/x"], versions: { "@a/x": "1.0.0", "@a/z": "9.9.9" } },
+    known,
+  );
+  assert.deepEqual(first.versions, { "@a/x": "1.0.0" });
+  const resumed = runRecord(
+    first,
+    "abc",
+    { published: ["@a/y"], versions: { "@a/y": 2 } },
+    known,
+  );
+  assert.deepEqual(resumed.versions, { "@a/x": "1.0.0" });
+});
+
+test("untaggedFromEarlierRun names what a run on another commit published and never tagged", () => {
+  const known = new Set(["@a/x", "@a/y"]);
+  const record = {
+    head: "old",
+    published: ["@a/x", "@a/y", "@evil/z"],
+    versions: { "@a/x": "1.0.0", "@a/y": "2.0.0" },
+  };
+  assert.deepEqual(
+    untaggedFromEarlierRun(record, "new", known, new Set(["@a/x@1.0.0"])),
+    { head: "old", tags: ["@a/y@2.0.0"] },
+  );
+  const all = new Set(["@a/x@1.0.0", "@a/y@2.0.0"]);
+  assert.equal(untaggedFromEarlierRun(record, "new", known, all), undefined);
+  assert.equal(
+    untaggedFromEarlierRun(record, "old", known, new Set()),
+    undefined,
+  );
+  assert.equal(
+    untaggedFromEarlierRun(undefined, "new", known, new Set()),
+    undefined,
+  );
 });
