@@ -10,8 +10,10 @@ Each release replaces these paths whole, so a change made here by hand is lost a
 - `packages-local/tooling/`
 - `scripts/lib/layout.*`
 - in the root `package.json`: the keys `blocks`, `packageManager`, `engines` and `devEngines`
-- in `pnpm-workspace.yaml`: `catalog` and `catalogs`
+- in `pnpm-workspace.yaml`: every key except `packages`
 - `pnpm-lock.yaml`
+
+Never add these keys to the root `package.json`: `dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies`, `bundledDependencies`, `resolutions`, `overrides` or `pnpm`. A release stops when the root `package.json` holds one.
 
 Every other root file is this repository's own and may be edited: this file, `README.md`, `LICENSE`, `registry.config.json`, `scripts/publish/`, the other keys of the root `package.json` and `packages` in `pnpm-workspace.yaml`.
 

@@ -14,7 +14,7 @@ import { currentRecord } from "./run-record.mjs";
 /** How many tags a dry run lists by name. */
 const TAGS_SHOWN = 5;
 
-/** Passed to every pnpm call: a `pnpmfile` the sync copied in must not run, whatever the workspace file says. */
+/** Passed to every pnpm call: a `pnpmfile` a release brought in must not run, whatever the workspace file says. */
 const IGNORE_PNPMFILE = "--ignore-pnpmfile";
 
 const trimSlashes = (url) => url.replace(/\/+$/, "");

@@ -180,7 +180,7 @@ describe("a checkout that changes during the run", () => {
       STUB_PUBLISH_DELAY_MS: "1200",
     });
     await untilPublishing(s);
-    writeFileSync(join(s.ws.root, "synced.txt"), "arrived during the wait\n");
+    writeFileSync(join(s.ws.root, "arrived.txt"), "arrived during the wait\n");
     const result = await run.done;
     assert.equal(result.code, 1, result.output);
     assert.match(

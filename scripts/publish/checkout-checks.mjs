@@ -5,7 +5,7 @@ import { inspectPath, readRegularFile } from "./safe-files.mjs";
 
 /**
  * What makes a checkout the wrong place to publish from, asked at the start
- * and again before every package: a sync during the 620 s wait can swap the
+ * and again before every package: a release during the 620 s wait can swap the
  * manifests under a build that was made for the old ones.
  */
 
@@ -124,8 +124,7 @@ const codeLoadingSetting = (root) => {
  * override the token), when a `.pnpmfile.*` sits at the root, or when the
  * root `pnpm-workspace.yaml` or `package.json` sets `pnpmfile`,
  * `globalPnpmfile` or `configDependencies` (pnpm runs code from each while
- * the token's npmrc exists, and the sync copies those settings from the
- * source repository). Letter case does not matter, and a link counts as a file.
+ * the token's npmrc exists, and each release replaces those settings). Letter case does not matter, and a link counts as a file.
  *
  * @param {string} root repository root
  * @param {Map<string, string>} dirs every workspace package folder by name

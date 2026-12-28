@@ -55,7 +55,7 @@ The dry run prints what would go out, in which batch and at what time, and publi
 3. publishes one package at a time, only ones it built, with `--ignore-scripts`. For each, it writes the package's description (the first paragraph of its README), its homepage (the package's page on [platform.behivetech.com](https://platform.behivetech.com)) and a `Docs:` line into the package for the publish, and puts the files back right after. Set `BHT_DOCS_SITE_URL` to use another docs address;
 4. creates the tag `<name>@<version>` for each version it published (for example `@behivetech/atoms.button@1.2.0`), once npm serves it.
 
-The run keeps `.publish/lock` for its whole length, a dry run included, so a second run started beside it stops in one line. The lock of a run that was killed is taken over by the next run. Before each package the run looks at the checkout again: the same commit, at `origin/main`, with a clean tree; if a sync changed it during the wait, the run stops before publishing more.
+The run keeps `.publish/lock` for its whole length, a dry run included, so a second run started beside it stops in one line. The lock of a run that was killed is taken over by the next run. Before each package the run looks at the checkout again: the same commit, at `origin/main`, with a clean tree; if a release changed it during the wait, the run stops before publishing more.
 
 ### Batches and the wait
 

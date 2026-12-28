@@ -40,7 +40,7 @@ describe("what the publish scripts carry", () => {
     );
   });
 
-  it("import nothing from outside their own folder: a file the sync writes must never run inside a publish, where it can see the token", () => {
+  it("import nothing from outside their own folder: a file a release replaces must never run inside a publish, where it can see the token", () => {
     const outside = /(?:from\s+|import\s*\(\s*|import\s+)["'](?:\.\.\/|\/|node_modules)/;
     const hits = owned()
       .filter(([path]) => /\.mjs$/.test(path) && !/\.test\.mjs$/.test(path))

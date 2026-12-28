@@ -1,6 +1,6 @@
 /**
- * Where the packages live, kept here and not imported from a file the sync
- * writes into this repository: code the sync wrote must never run inside the
+ * Where the packages live, kept here and not imported from a file each
+ * release replaces: code a release wrote must never run inside the
  * publish, where it could see the token.
  */
 
