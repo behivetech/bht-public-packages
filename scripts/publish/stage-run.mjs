@@ -5,6 +5,7 @@ import {
   readTarball,
   shasumOf,
 } from "./pack-folder.mjs";
+import { withSession } from "./publish-session.mjs";
 import { announce } from "./publish-steps.mjs";
 import { stageBatches } from "./stage-loop.mjs";
 import { stageSurvey } from "./stage-survey.mjs";
@@ -25,47 +26,64 @@ export const stageToken = (ctx, token) => {
   return found;
 };
 
-/** What the staged list says about a version staged before this run, set beside the run's own build: the part of the line after the name. */
+/** What the staged list says about a version staged before this run, set beside the run's own build: whether the build vouches for it, and the part of the line after the name. */
 const compareWithBuild = (ctx, listed, entry) => {
-  let verdict = "no packed tarball to compare with; check it by hand";
-  if (entry !== undefined) {
-    const bytes = readTarball(ctx, entry);
-    if (listed.integrity !== undefined) {
-      verdict =
-        listed.integrity === integrityOf(bytes)
-          ? "its integrity is the one of this run's build"
-          : `its integrity DIFFERS from this run's build (staged ${listed.integrity}, built ${integrityOf(bytes)})`;
-    } else if (listed.shasum !== undefined) {
-      verdict =
-        listed.shasum === shasumOf(bytes)
-          ? "its shasum is the one of this run's build"
-          : `its shasum DIFFERS from this run's build (staged ${listed.shasum}, built ${shasumOf(bytes)})`;
-    } else {
-      verdict = "the staged list gives no integrity; check it by hand";
-    }
+  if (entry === undefined) {
+    return {
+      vouched: false,
+      text: "no packed tarball to compare with; check it by hand",
+    };
   }
-  return verdict;
+  const bytes = readTarball(ctx, entry);
+  if (listed.integrity !== undefined) {
+    const same = listed.integrity === integrityOf(bytes);
+    return {
+      vouched: same,
+      text: same
+        ? "its integrity is the one of this run's build"
+        : `its integrity DIFFERS from this run's build (staged ${listed.integrity}, built ${integrityOf(bytes)})`,
+    };
+  }
+  if (listed.shasum !== undefined) {
+    const same = listed.shasum === shasumOf(bytes);
+    return {
+      vouched: same,
+      text: same
+        ? "its shasum is the one of this run's build"
+        : `its shasum DIFFERS from this run's build (staged ${listed.shasum}, built ${shasumOf(bytes)})`,
+    };
+  }
+  return {
+    vouched: false,
+    text: "the staged list gives no integrity; check it by hand",
+  };
 };
 
 /**
- * The lines that name every planned version that was staged before this run
- * started, so that a maintainer checks those before approving.
+ * Sets every planned version that was staged before this run started beside
+ * this run's build, so that a maintainer checks those before approving.
  *
  * @param {object} ctx the run's context
  * @param {{ name: string, integrity?: string, shasum?: string }[]} already from the first survey
  * @param {Map<string, object> | null} packed the manifest's entries, when there is one
- * @returns {string[]} none when nothing was staged before
+ * @returns {{ lines: string[], unvouched: string[] }} the lines (none when nothing was staged before) and the labels of the versions this run's build cannot vouch for
  */
-export const alreadyStagedLines = (ctx, already, packed) =>
-  already.length === 0
-    ? []
-    : [
-        "Staged before this run: check these before approving (or reject them):",
-        ...already.map(
-          (listed) =>
-            `  ${ctx.label(listed.name)}: ${compareWithBuild(ctx, listed, packed?.get(listed.name))}`,
-        ),
-      ];
+export const alreadyStagedReport = (ctx, already, packed) => {
+  const compared = already.map((listed) => ({
+    label: ctx.label(listed.name),
+    ...compareWithBuild(ctx, listed, packed?.get(listed.name)),
+  }));
+  return {
+    lines:
+      compared.length === 0
+        ? []
+        : [
+            "Staged before this run: check these before approving (or reject them):",
+            ...compared.map(({ label, text }) => `  ${label}: ${text}`),
+          ],
+    unvouched: compared.filter((item) => !item.vouched).map((i) => i.label),
+  };
+};
 
 /** The dry run's closing lines: what could not be checked, and that nothing was sent. */
 const describeStageDryRun = (ctx, first, lines) => {
@@ -85,15 +103,17 @@ const describeStageDryRun = (ctx, first, lines) => {
  * @param {object} ctx the run's context
  * @param {Map<string, string>} staged name to integrity of what this run staged
  * @param {string[]} before the lines about versions staged before this run
+ * @param {boolean} failing true when a version staged before cannot be vouched for: the run then ends as failed, so no line says "Done"
  */
-export const describeStaged = (ctx, staged, before) => {
+export const describeStaged = (ctx, staged, before, failing) => {
   if (staged.size === 0 && before.length === 0) {
     ctx.log("Done: nothing was left to stage.");
   } else {
+    const verb = failing ? "Not done" : "Done";
     ctx.log(
       staged.size === 0
-        ? "Done: this run staged nothing new. No tag was created."
-        : `Done: staged ${staged.size} version(s). None is on npm yet, and no tag was created.`,
+        ? `${verb}: this run staged nothing new. No tag was created.`
+        : `${verb}: staged ${staged.size} version(s). None is on npm yet, and no tag was created.`,
     );
     staged.forEach((integrity, name) =>
       ctx.log(`  staged by this run: ${ctx.label(name)} ${integrity}`),
@@ -119,13 +139,16 @@ const assertPlanPacked = (ctx, first, packed) => {
  * A staging run: the plan leaves out what is staged already, and says which
  * versions those are; a dry run stops there. A real run checks the pack
  * folder, stages the tarballs (no install, no build, no package script) and
- * tags nothing.
+ * tags nothing. A version that was staged before the run and that this run's
+ * build cannot vouch for makes the run end as failed, after the rest is
+ * staged and the report is printed.
  *
  * @param {object} ctx the run's context
  * @param {string | undefined} token what `takeToken` returned
  * @param {string} head the commit this checkout is on
+ * @param {() => void} release releases the run's lock
  */
-export const runStaging = async (ctx, token, head) => {
+export const runStaging = async (ctx, token, head, release) => {
   const found = stageToken(ctx, token);
   const first = await stageSurvey(ctx, found);
   announce(ctx, first, "stage");
@@ -133,17 +156,34 @@ export const runStaging = async (ctx, token, head) => {
     describeStageDryRun(
       ctx,
       first,
-      alreadyStagedLines(ctx, first.alreadyStaged, null),
+      alreadyStagedReport(ctx, first.alreadyStaged, null).lines,
     );
-  } else {
-    const packed = readManifest(ctx, head);
-    assertPlanPacked(ctx, first, packed);
-    const before = alreadyStagedLines(ctx, first.alreadyStaged, packed);
-    before.forEach((line) => ctx.log(line));
-    const staged =
-      first.ordered.length > 0
-        ? await stageBatches(ctx, { token: found, head, packed, first })
-        : new Map();
-    describeStaged(ctx, staged, before);
+    return;
+  }
+  const packed = readManifest(ctx, head);
+  assertPlanPacked(ctx, first, packed);
+  const { lines: before, unvouched } = alreadyStagedReport(
+    ctx,
+    first.alreadyStaged,
+    packed,
+  );
+  before.forEach((line) => ctx.log(line));
+  const staged =
+    first.ordered.length > 0
+      ? await withSession(
+          {
+            tmp: ctx.tmp,
+            onClose: (reason) => {
+              if (reason === "signal") release();
+            },
+          },
+          () => stageBatches(ctx, { token: found, head, packed, first }),
+        )
+      : new Map();
+  describeStaged(ctx, staged, before, unvouched.length > 0);
+  if (unvouched.length > 0) {
+    throw new Error(
+      `Check or reject before approving: ${unvouched.join(", ")} (staged before this run, not vouched for by this run's build).`,
+    );
   }
 };

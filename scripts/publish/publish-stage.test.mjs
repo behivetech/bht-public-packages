@@ -17,7 +17,7 @@ import {
   run,
   virtualClock,
 } from "./test-stage-setup.mjs";
-import { LONG_AGO, git, importFromWorkspace } from "./test-support.mjs";
+import { LONG_AGO, git } from "./test-support.mjs";
 
 // A staging run (`--stage`) after a pack run, in this process with a clock that sleeps instantly.
 after(closeAll);
@@ -37,19 +37,6 @@ const packed = async (options = { packages: CHAIN, published: PUBLISHED }) => {
   await pack(s, clock);
   return { s, clock };
 };
-
-describe("the --stage argument", () => {
-  it("is read beside the other arguments, and is absent without it", async () => {
-    const s = await make({ packages: [] });
-    const { parseArgs } = await importFromWorkspace(s.ws, "publish-local.mjs");
-    assert.equal("stage" in parseArgs([]), false);
-    assert.deepEqual(parseArgs(["--stage", "--batch", "3", "--dry-run"]), {
-      batch: 3,
-      dryRun: true,
-      stage: true,
-    });
-  });
-});
 
 describe("a staging run", () => {
   it("stages in batches of nine with the 620 s gap, publishes and tags nothing, and keeps the token out of arguments", async () => {
@@ -111,7 +98,9 @@ describe("a staging run", () => {
     const { lines, error } = await run(s, clock, STAGE, {
       env: { STUB_STAGE_PRESET: JSON.stringify(preset) },
     });
-    assert.equal(error, undefined);
+    assert.match(error?.message ?? "", /^Check or reject before approving: /);
+    assert.ok(error.message.includes(BUTTON));
+    assert.equal(error.message.includes(CARD), false);
     assert.deepEqual(names(s), [CORE]);
     assert.equal(lines.filter((line) => line === BEFORE).length, 2);
     assert.ok(
@@ -141,11 +130,16 @@ describe("a staging run", () => {
     const { lines, error } = await run(s, clock, STAGE, {
       env: { STUB_STAGE_PRESET: JSON.stringify(preset) },
     });
-    assert.equal(error, undefined);
+    assert.match(error?.message ?? "", /^Check or reject before approving: /);
     assert.equal(calls(s, "stage", "publish").length, 0);
-    assert.equal(lines.includes("Done: nothing was left to stage."), false);
+    assert.equal(
+      lines.some((line) => line.startsWith("Done")),
+      false,
+    );
     assert.ok(
-      lines.includes("Done: this run staged nothing new. No tag was created."),
+      lines.includes(
+        "Not done: this run staged nothing new. No tag was created.",
+      ),
     );
     assert.equal(
       lines.filter((line) =>
@@ -190,7 +184,7 @@ describe("the gap when the staged list gives no time", () => {
     const { error } = await run(s, clock, STAGE, {
       env: { STUB_STAGE_PRESET: JSON.stringify(preset) },
     });
-    assert.equal(error, undefined);
+    assert.match(error?.message ?? "", /^Check or reject before approving: /);
     assert.deepEqual(names(s), [CORE, CARD]);
     assert.equal(clock.sleeps.length, 1);
     assert.equal(clock.sleeps[0].stagedBefore, 0);

@@ -26,6 +26,7 @@ import {
   virtualClock,
 } from "./test-stage-setup.mjs";
 import { git, importFromWorkspace } from "./test-support.mjs";
+import { readPackageJson } from "./test-tar.mjs";
 
 // `--pack` (build and pack, no token) and what `--stage` does with the folder it made: it checks the folder, and runs nothing else.
 after(closeAll);
@@ -92,7 +93,7 @@ describe("--pack", () => {
     ]);
     assert.equal(first.args[3], "--out");
     assert.ok(first.args[4].startsWith(join(s.ws.root, ".publish", "pack")));
-    const tarball = JSON.parse(readFileSync(first.out, "utf8"));
+    const tarball = readPackageJson(readFileSync(first.out));
     assert.equal(tarball.description, "The core component, for tests.");
     assert.equal(git(s.ws.root, "status", "--porcelain"), "");
   });
@@ -121,6 +122,17 @@ describe("--pack", () => {
     assert.ok(lines.includes("Dry run: nothing built, packed or written."));
     assert.deepEqual(s.stub.readCalls(), []);
     assert.equal(existsSync(join(s.ws.root, ".publish", "pack")), false);
+  });
+
+  it("reads --stage beside the other arguments, and leaves it out without it", async () => {
+    const s = await make({ packages: [] });
+    const { parseArgs } = await importFromWorkspace(s.ws, "publish-local.mjs");
+    assert.equal("stage" in parseArgs([]), false);
+    assert.deepEqual(parseArgs(["--stage", "--batch", "3", "--dry-run"]), {
+      batch: 3,
+      dryRun: true,
+      stage: true,
+    });
   });
 
   it("is refused beside --stage and --tags", async () => {
@@ -153,7 +165,10 @@ describe("--stage from the pack folder", () => {
     const registry = `${s.registry.url.replace(/\/+$/, "")}/`;
     stages.forEach((call) => {
       assert.deepEqual(call.args.slice(0, 2), ["stage", "publish"]);
-      assert.ok(call.args[2].startsWith(join(s.ws.root, ".publish", "pack")));
+      assert.equal(
+        call.args[2].startsWith(join(s.ws.root, ".publish", "pack")),
+        false,
+      );
       assert.deepEqual(call.args.slice(3), [
         "--no-git-checks",
         "--ignore-scripts",

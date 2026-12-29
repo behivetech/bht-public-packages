@@ -1,31 +1,36 @@
 import { assertStillCleanAt } from "./checkout-checks.mjs";
-import { packPath, verifiedTarball } from "./pack-folder.mjs";
+import { verifiedTarball } from "./pack-folder.mjs";
 import { waitSeconds } from "./publish-batches.mjs";
 import { newestPublishOf, waitOutGap } from "./publish-loop.mjs";
-import { configEnv, withTokenFile } from "./publish-session.mjs";
+import {
+  configEnv,
+  withStagedFile,
+  withTokenFile,
+} from "./publish-session.mjs";
 import { sendFlags } from "./publish-steps.mjs";
 import { stageSurvey } from "./stage-survey.mjs";
+import { assertTarballManifest } from "./tarball-check.mjs";
 
 /**
  * Stages, batch after batch, until nothing is left to stage. The batches and
  * the gap are the ones of a real publish (npmjs may count a staging against
  * its publish limit, so the pace is kept). It stages tarballs the pack step
  * made: it installs nothing, builds nothing and runs no package script. Each
- * tarball's integrity is checked against the manifest just before it goes.
+ * tarball's integrity is checked against the manifest just before it goes, and
+ * so are the name, version and publishConfig inside it; the bytes checked are
+ * written to a temporary file of their own and that file is what is staged.
  * Nothing waits for npm to serve a version, because a staged version is not
  * served until a maintainer approves it, and nothing is tagged or recorded.
  */
 
 /** The `pnpm stage publish` call for one tarball: the token exists only in a temporary npmrc while pnpm runs. */
-const stageCommand = (ctx, token, entry) =>
+const stageCommand = (ctx, token, tarball) =>
   withTokenFile(
     { tmp: ctx.tmp, host: new URL(ctx.registry).host, token },
     (file) =>
-      ctx.run(
-        "pnpm",
-        ["stage", "publish", packPath(ctx, entry.file), ...sendFlags(ctx)],
-        { env: configEnv(file) },
-      ),
+      ctx.run("pnpm", ["stage", "publish", tarball, ...sendFlags(ctx)], {
+        env: configEnv(file),
+      }),
   );
 
 /** Stages the next batch, one tarball at a time, each after a fresh look at the checkout and at the tarball. */
@@ -38,9 +43,12 @@ const stageBatch = (ctx, run, loop) => {
       );
     }
     assertStillCleanAt(ctx, run.head);
-    verifiedTarball(ctx, entry);
+    const bytes = verifiedTarball(ctx, entry);
+    assertTarballManifest(ctx, entry, bytes);
     ctx.log(`Staging ${ctx.label(name)} ${entry.integrity}`);
-    stageCommand(ctx, run.token, entry);
+    withStagedFile({ tmp: ctx.tmp, name: entry.file, bytes }, (tarball) =>
+      stageCommand(ctx, run.token, tarball),
+    );
     loop.lastPublishMs = ctx.now();
     loop.staged.set(name, entry.integrity);
   }

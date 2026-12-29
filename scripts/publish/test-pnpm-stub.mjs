@@ -1,5 +1,6 @@
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { makeTar } from "./test-tar.mjs";
 import { tempDir } from "./test-temp.mjs";
 
 /** A `pnpm` stub for the publish tests; see `installPnpmStub`. */
@@ -25,29 +26,50 @@ const entry = {
 const isStage = args[0] === "stage";
 const isStagePublish = isStage && args[1] === "publish";
 const isPublish = args[0] === "publish" || isStagePublish;
+const makeTar = ${makeTar.toString()};
+// The entries of a gzipped tar as { name: text }.
+const readTar = (file) => {
+  const tar = require("node:zlib").gunzipSync(fs.readFileSync(file));
+  const found = {};
+  for (let at = 0; at + 512 <= tar.length; ) {
+    const name = tar.toString("utf8", at, at + 100).split("\\0")[0];
+    if (name === "") break;
+    const size = parseInt(tar.toString("utf8", at + 124, at + 136), 8);
+    found[name] = tar.toString("utf8", at + 512, at + 512 + size);
+    at += 512 + Math.ceil(size / 512) * 512;
+  }
+  return found;
+};
+const sriOf = (file) =>
+  "sha512-" + require("node:crypto").createHash("sha512").update(fs.readFileSync(file)).digest("base64");
 if (args[0] === "pack") {
-  // A tarball stand-in: the package's manifest and README as the pack found them.
+  // A real gzipped tarball: the package's manifest and README as the pack found them.
   const manifest = JSON.parse(read(path.join(process.cwd(), "package.json")));
   const out = args[args.indexOf("--out") + 1];
   entry.out = out;
   entry.description = manifest.description ?? null;
-  fs.writeFileSync(out, JSON.stringify({
-    name: manifest.name,
-    version: manifest.version,
-    description: manifest.description ?? null,
-    homepage: manifest.homepage ?? null,
-    readme: read(path.join(process.cwd(), "README.md")),
-  }));
+  fs.writeFileSync(out, makeTar([
+    { name: "package/package.json", content: JSON.stringify({
+      name: manifest.name,
+      version: manifest.version,
+      description: manifest.description ?? null,
+      homepage: manifest.homepage ?? null,
+      publishConfig: manifest.publishConfig,
+    }) },
+    { name: "package/README.md", content: read(path.join(process.cwd(), "README.md")) ?? "" },
+  ], require("node:zlib").gzipSync));
 }
 if (isPublish) {
   // A staged tarball carries its own manifest; a publish reads the package folder.
   entry.tarball = isStagePublish ? args[2] : null;
-  const manifest = JSON.parse(read(isStagePublish ? args[2] : path.join(process.cwd(), "package.json")));
+  const packed = isStagePublish ? readTar(args[2]) : null;
+  const manifest = JSON.parse(isStagePublish ? packed["package/package.json"] : read(path.join(process.cwd(), "package.json")));
   entry.name = manifest.name;
   entry.version = manifest.version;
   entry.description = manifest.description ?? null;
   entry.homepage = manifest.homepage ?? null;
-  entry.readme = isStagePublish ? manifest.readme : read(path.join(process.cwd(), "README.md"));
+  entry.readme = isStagePublish ? packed["package/README.md"] : read(path.join(process.cwd(), "README.md"));
+  entry.integrity = isStagePublish ? sriOf(args[2]) : null;
 }
 if (args.includes("build")) {
   const dists = [];
@@ -80,7 +102,7 @@ if (isPublish) {
   const target = isStage ? process.env.STUB_STAGED : process.env.STUB_PUBLISHED;
   fs.appendFileSync(
     target,
-    JSON.stringify({ name: entry.name, version: entry.version, at: Date.now(), stagedAt: process.env.STUB_STAGE_NO_TIME ? undefined : new Date().toISOString() }) + "\\n",
+    JSON.stringify({ name: entry.name, version: entry.version, integrity: entry.integrity ?? undefined, at: Date.now(), stagedAt: process.env.STUB_STAGE_NO_TIME ? undefined : new Date().toISOString() }) + "\\n",
   );
 }
 `;
@@ -94,7 +116,9 @@ if (isPublish) {
  * what `STUB_STAGE_PRESET` (a JSON list) already holds; `STUB_STAGE_LIST_RAW`
  * replaces the printed text, `STUB_STAGE_LIST_FAIL` makes the list fail and
  * `STUB_STAGE_NO_TIME` leaves the staging time out of what it records.
- * `pnpm pack --out FILE` writes a JSON stand-in for the tarball.
+ * `pnpm pack --out FILE` writes a real gzipped tarball (package.json and
+ * README.md); `pnpm stage publish FILE` reads it back and records its
+ * integrity, so a later run can compare.
  */
 export const installPnpmStub = () => {
   const dir = tempDir("publish-stub-");

@@ -128,6 +128,30 @@ export const withSession = async ({ tmp = tmpdir(), onClose }, work) => {
 };
 
 /**
+ * Writes the bytes of a tarball (already checked) to a file of its own, in a
+ * folder made just for this call (mode 0600), runs `use` with the file's path
+ * and removes the folder again, whatever `use` does. What is sent is then
+ * exactly the bytes that were checked, never a file that could change in
+ * between. `use` is synchronous, so a signal is handled only after the folder
+ * is gone.
+ *
+ * @template T
+ * @param {{ tmp: string, name: string, bytes: Buffer }} config `name` is a plain file name
+ * @param {(file: string) => T} use
+ * @returns {T}
+ */
+export const withStagedFile = ({ tmp, name, bytes }, use) => {
+  const dir = mkdtempSync(join(tmp, `${ownPrefix()}tarball-`));
+  try {
+    const file = join(dir, name);
+    writeFileSync(file, bytes, { mode: OWNER_ONLY_FILE });
+    return use(file);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+/**
  * Makes a folder of its own, writes the token's npmrc into it, runs
  * `publish` with that file's path, and removes the folder again, whatever
  * `publish` does. `publish` is synchronous, so a signal is handled only after
