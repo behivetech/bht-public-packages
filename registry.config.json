@@ -1,0 +1,7 @@
+{
+  "scope": "behivetech",
+  "npmRegistry": "https://registry.npmjs.org",
+  "site": {
+    "url": "https://platform.behivetech.com"
+  }
+}

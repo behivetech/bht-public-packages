@@ -6,6 +6,9 @@ dist
 tsup.config.bundled_*
 packages/*/*/docs.json
 
+# The publish run's own record
+.publish
+
 # Local env files and npm credentials
 .env
 .env.*
