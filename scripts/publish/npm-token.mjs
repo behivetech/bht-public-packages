@@ -12,6 +12,10 @@ import { join } from "node:path";
 /** The one variable the token is taken from; the safer source (README.md, "The token"). */
 export const TOKEN_VARIABLE = "NPM_TOKEN";
 
+/** What a run says when it finds no token: shown by a publish and by a staging run alike. */
+export const NO_TOKEN_MESSAGE =
+  "No npmjs token: set NPM_TOKEN, or run `npm login` so ~/.npmrc holds one.";
+
 /** Whether an environment variable can carry an npm credential into a child process. */
 const isCredentialVariable = (key) => {
   const lower = key.toLowerCase();

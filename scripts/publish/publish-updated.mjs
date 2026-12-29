@@ -9,7 +9,8 @@ import { runPublish } from "./publish-run.mjs";
  * not have yet, new packages and updates alike, a batch at a time. Read
  * README.md, "Publishing", before the first run. `--dry-run` prints the
  * batches and the schedule and publishes nothing; `--batch N` makes the
- * batches smaller than 9.
+ * batches smaller than 9. `--stage` sends each version to npm's staging area
+ * instead of publishing it (a maintainer approves the staged versions later).
  */
 const here = fileURLToPath(import.meta.url);
 const ROOT = resolve(dirname(here), "..", "..");

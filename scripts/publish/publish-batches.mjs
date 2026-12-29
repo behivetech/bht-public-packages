@@ -197,14 +197,17 @@ export const planBatches = (ordered, size, newestPublishMs, nowMs) => {
  * version.
  *
  * @param {{ firstWaitSeconds: number, batches: { names: string[], startSeconds: number }[] }} plan
- * @param {{ size: number, versionOf: (name: string) => string, isNew: (name: string) => boolean }} details
+ * @param {{ size: number, versionOf: (name: string) => string, isNew: (name: string) => boolean, verb?: string }} details `verb` is "publish", or "stage" in a staging run
  * @returns {string[]}
  */
-export const describePlan = (plan, { size, versionOf, isNew }) => {
+export const describePlan = (
+  plan,
+  { size, versionOf, isNew, verb = "publish" },
+) => {
   const names = plan.batches.flatMap((batch) => batch.names);
   const newCount = names.filter(isNew).length;
   return [
-    `${names.length} version(s) to publish (${newCount} new package(s), ${names.length - newCount} update(s)), ${plan.batches.length} batch(es) of up to ${size} (cap ${MAX_PER_BATCH}), at least ${BATCH_GAP_SECONDS} s apart (${formatDuration(plan.firstWaitSeconds)} to wait before the first)${names.length === 0 ? "." : ":"}`,
+    `${names.length} version(s) to ${verb} (${newCount} new package(s), ${names.length - newCount} update(s)), ${plan.batches.length} batch(es) of up to ${size} (cap ${MAX_PER_BATCH}), at least ${BATCH_GAP_SECONDS} s apart (${formatDuration(plan.firstWaitSeconds)} to wait before the first)${names.length === 0 ? "." : ":"}`,
     ...plan.batches.map(
       (batch, index) =>
         `  batch ${index + 1} at +${formatDuration(batch.startSeconds)}: ${batch.names

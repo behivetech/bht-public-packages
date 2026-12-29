@@ -22,7 +22,8 @@ const entry = {
   npmrc: userconfig ? read(userconfig) : null,
   at: Date.now(),
 };
-const isPublish = args[0] === "publish";
+const isStage = args[0] === "stage";
+const isPublish = args[0] === "publish" || (isStage && args[1] === "publish");
 if (isPublish) {
   const manifest = JSON.parse(read(path.join(process.cwd(), "package.json")));
   entry.name = manifest.name;
@@ -42,6 +43,16 @@ if (args.includes("build")) {
   entry.distBefore = dists;
 }
 fs.appendFileSync(log, JSON.stringify(entry) + "\\n");
+if (isStage && args[1] === "list") {
+  if (process.env.STUB_STAGE_LIST_FAIL) {
+    console.error("stub pnpm: stage list failed");
+    process.exit(1);
+  }
+  const staged = read(process.env.STUB_STAGED).split("\\n").filter(Boolean).map((line) => JSON.parse(line));
+  const preset = JSON.parse(process.env.STUB_STAGE_PRESET || "[]");
+  console.log(process.env.STUB_STAGE_LIST_RAW ?? JSON.stringify([...preset, ...staged]));
+  process.exit(0);
+}
 if (isPublish) {
   const wait = Number(process.env.STUB_PUBLISH_DELAY_MS || 0);
   if (wait > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, wait);
@@ -49,9 +60,10 @@ if (isPublish) {
     console.error("stub pnpm: publish failed");
     process.exit(1);
   }
+  const target = isStage ? process.env.STUB_STAGED : process.env.STUB_PUBLISHED;
   fs.appendFileSync(
-    process.env.STUB_PUBLISHED,
-    JSON.stringify({ name: entry.name, version: entry.version, at: Date.now() }) + "\\n",
+    target,
+    JSON.stringify({ name: entry.name, version: entry.version, at: Date.now(), stagedAt: new Date().toISOString() }) + "\\n",
   );
 }
 `;
@@ -60,7 +72,10 @@ if (isPublish) {
  * A `pnpm` stub on `PATH`. It appends one JSON line per call to `calls`
  * (arguments, directory, the whole environment, the npm config file it was
  * pointed at and that file's text) and, for `publish`, one line to
- * `published`, which the stub registry then serves.
+ * `published`, which the stub registry then serves. `pnpm stage publish`
+ * writes to `staged` instead, which `pnpm stage list` prints as JSON with
+ * what `STUB_STAGE_PRESET` (a JSON list) already holds; `STUB_STAGE_LIST_RAW`
+ * replaces the printed text and `STUB_STAGE_LIST_FAIL` makes the list fail.
  */
 export const installPnpmStub = () => {
   const dir = tempDir("publish-stub-");
@@ -71,6 +86,8 @@ export const installPnpmStub = () => {
   chmodSync(file, 0o755);
   const calls = join(dir, "calls.jsonl");
   const published = join(dir, "published.jsonl");
+  const staged = join(dir, "staged.jsonl");
+  writeFileSync(staged, "");
   writeFileSync(calls, "");
   writeFileSync(published, "");
   const read = (path) =>
@@ -82,12 +99,15 @@ export const installPnpmStub = () => {
     bin,
     calls,
     published,
+    staged,
+    readStaged: () => read(staged),
     readCalls: () => read(calls),
     readPublished: () => read(published),
     env: {
       PATH: `${bin}:${process.env.PATH}`,
       STUB_LOG: calls,
       STUB_PUBLISHED: published,
+      STUB_STAGED: staged,
     },
   };
 };

@@ -15,10 +15,10 @@ import { currentRecord } from "./run-record.mjs";
 const TAGS_SHOWN = 5;
 
 /** Passed to every pnpm call: a `pnpmfile` a release brought in must not run, whatever the workspace file says. */
-const IGNORE_PNPMFILE = "--ignore-pnpmfile";
+export const IGNORE_PNPMFILE ="--ignore-pnpmfile";
 
-const trimSlashes = (url) => url.replace(/\/+$/, "");
-
+/** The value of every `--registry` argument: the run's one registry, with one trailing slash. */
+export const registryArgument = (ctx) => `${ctx.registry.replace(/\/+$/, "")}/`;
 /** Installs from the lockfile and builds only the packages to publish and what they need, from a clean `dist/`. The built set is kept: nothing else is published. */
 export const installAndBuild = (ctx, ordered, emptyConfig) => {
   const env = configEnv(emptyConfig);
@@ -50,36 +50,52 @@ export const assertBuilt = (ctx, name) => {
   }
 };
 
-/** The `pnpm publish` call: no lifecycle scripts and no pnpmfile run while the token's npmrc exists. */
-const publishCommand = (ctx, session, token, name) =>
+/** The pnpm words that send a package to the registry for a real publish, and to its staging area for a staged one. */
+const PUBLISH_WORDS = ["publish"];
+const STAGE_WORDS = ["stage", "publish"];
+
+/** The `pnpm publish` (or `pnpm stage publish`) call: no lifecycle scripts and no pnpmfile run while the token's npmrc exists. */
+const publishCommand = (ctx, session, token, name, words) =>
   withTokenFile(
     { tmp: session.tmp, host: new URL(ctx.registry).host, token },
     (file) =>
       ctx.run(
         "pnpm",
         [
-          "publish",
+          ...words,
           "--no-git-checks",
           "--ignore-scripts",
           IGNORE_PNPMFILE,
           "--access",
           "public",
           "--registry",
-          `${trimSlashes(ctx.registry)}/`,
+          registryArgument(ctx),
         ],
         { env: configEnv(file), cwd: ctx.dirs.get(name) },
       ),
   );
 
-/** Publishes one package: its files are rewritten for the publish, the token exists only while pnpm runs, both are gone after. */
-export const publishOne = (ctx, session, token, name) => {
-  ctx.log(`Publishing ${ctx.label(name)}.`);
+/** Sends one package with the given pnpm words: its files are rewritten for the call, the token exists only while pnpm runs, both are gone after. */
+const sendOne = (ctx, send, name) => {
+  ctx.log(`${send.gerund} ${ctx.label(name)}.`);
   prepareForPublish(ctx.root, [name], ctx.dirs);
   try {
-    publishCommand(ctx, session, token, name);
+    publishCommand(ctx, send.session, send.token, name, send.words);
   } finally {
     restorePrepared(ctx.root);
   }
+};
+
+/** Publishes one package. */
+export const publishOne = (ctx, session, token, name) => {
+  const send = { session, token, words: PUBLISH_WORDS, gerund: "Publishing" };
+  sendOne(ctx, send, name);
+};
+
+/** Stages one package: uploads it to npm's staging area, where it waits for a maintainer's approval. */
+export const stageOne = (ctx, session, token, name) => {
+  const send = { session, token, words: STAGE_WORDS, gerund: "Staging" };
+  sendOne(ctx, send, name);
 };
 
 /** The dry run's closing lines: the tags a real run would create. */

@@ -19,6 +19,13 @@ const commandsIn = (root, stdio) => {
   return {
     run: (command, args, { env = process.env, cwd = root } = {}) =>
       execFileSync(command, args, { cwd, stdio, env }),
+    output: (command, args, { env = process.env } = {}) =>
+      execFileSync(command, args, {
+        cwd: root,
+        env,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      }),
     capture,
     git: (args) => execFileSync("git", args, { cwd: root, stdio: "ignore" }),
     originMain: () => {
@@ -36,7 +43,7 @@ const commandsIn = (root, stdio) => {
 /**
  * Builds a run's context.
  *
- * @param {{ batch: number, dryRun: boolean }} options from `parseArgs`
+ * @param {{ batch: number, dryRun: boolean, stage?: true }} options from `parseArgs`
  * @param {object} io
  * @param {string} io.root the repository root
  * @param {(line: string) => void} [io.log]

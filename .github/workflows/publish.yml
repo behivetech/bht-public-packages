@@ -1,0 +1,96 @@
+name: Publish
+
+# Two starts, in this order (README.md, "Publishing"):
+#   1. step=stage: stages every package version npmjs lacks, a batch at a time.
+#      A maintainer then approves the staged versions on npmjs.com or with
+#      `pnpm stage approve`. Nothing here publishes.
+#   2. step=tag: after the approval, tags the commit of main with each version
+#      npmjs serves that has no tag yet, and pushes those tags by name.
+# Started by hand only. The first start should keep `dry_run` on: it prints the
+# plan and changes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "stage: send the missing versions to npm's staging area. tag: after the approval, tag the versions npm serves."
+        type: choice
+        options:
+          - stage
+          - tag
+        default: stage
+      dry_run:
+        description: "Print the plan only; stage, tag and push nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# Two runs never overlap, and a started run is never cut off halfway: a batch
+# that was cut off leaves some versions staged and others not.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main' && inputs.step == 'stage'
+    runs-on: ubuntu-latest
+    # About 14 batches of 9, 620 seconds apart, and the install and build.
+    timeout-minutes: 300
+    environment: npm-stage
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      # The package manager's version is the root package.json's `packageManager`.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+      # The Node version is the root package.json's `devEngines`.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - name: Print the plan
+        if: ${{ inputs.dry_run }}
+        run: pnpm publish:updated --stage --dry-run
+      - name: Stage the versions
+        if: ${{ !inputs.dry_run }}
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_STAGE_TOKEN }}
+        run: pnpm publish:updated --stage
+
+  tag:
+    if: github.ref == 'refs/heads/main' && inputs.step == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The one place that writes to the repository, and the only one that holds
+    # no npm secret: it installs nothing, builds nothing and runs no package script.
+    permissions:
+      contents: write
+    steps:
+      # The checkout keeps the workflow's own token, which `git push` below uses.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - name: List the tags
+        if: ${{ inputs.dry_run }}
+        run: node scripts/publish/publish-updated.mjs --tags --dry-run
+      - name: Create the tags
+        if: ${{ !inputs.dry_run }}
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: node scripts/publish/publish-updated.mjs --tags
+      - name: Push the tags it created, by name
+        if: ${{ !inputs.dry_run }}
+        run: |
+          while IFS= read -r tag; do
+            git push origin "refs/tags/${tag}"
+          done < .publish/created-tags.txt

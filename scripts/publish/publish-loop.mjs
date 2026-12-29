@@ -14,11 +14,11 @@ import { currentRecord, recordRun } from "./run-record.mjs";
 const MS_PER_SECOND = 1000;
 
 /** The newest publish to count: the registry's, or this run's own last one (the registry's can lag behind its cache). */
-const newestPublishOf = (loop) =>
+export const newestPublishOf = (loop) =>
   Math.max(loop.state.newestPublishMs ?? 0, loop.lastPublishMs ?? 0) || null;
 
 /** Waits out the gap since the newest publish. */
-const waitOutGap = async (ctx, state, seconds) => {
+export const waitOutGap = async (ctx, state, seconds) => {
   const at = new Date(ctx.now() + seconds * MS_PER_SECOND).toLocaleTimeString();
   ctx.log(
     `${state.ordered.length} left. Next batch starts at ${at} (in ${formatDuration(seconds)}).`,
