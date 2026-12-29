@@ -63,6 +63,10 @@ const nextStep = async (ctx, run, loop) => {
     doneHere: new Set(loop.staged.keys()),
     assumedMs: loop.state.assumedMs ?? undefined,
   });
+  const known = new Set(run.first.alreadyStaged.map((item) => item.name));
+  loop.state.alreadyStaged
+    .filter((item) => !known.has(item.name))
+    .forEach((item) => loop.late.add(item.name));
 };
 
 /**
@@ -70,12 +74,17 @@ const nextStep = async (ctx, run, loop) => {
  *
  * @param {object} ctx the run's context
  * @param {{ token: string, head: string, packed: Map<string, object>, first: object }} run the token, the commit, the manifest's entries and the survey the run started from
- * @returns {Promise<Map<string, string>>} what this run staged: name to integrity
+ * @returns {Promise<{ staged: Map<string, string>, late: Set<string> }>} what this run staged (name to integrity), and the names a later look found staged that neither the first look nor this run had (someone else staged them meanwhile)
  */
 export const stageBatches = async (ctx, run) => {
-  const loop = { state: run.first, lastPublishMs: null, staged: new Map() };
+  const loop = {
+    state: run.first,
+    lastPublishMs: null,
+    staged: new Map(),
+    late: new Set(),
+  };
   while (loop.state.ordered.length > 0) {
     await nextStep(ctx, run, loop);
   }
-  return loop.staged;
+  return { staged: loop.staged, late: loop.late };
 };

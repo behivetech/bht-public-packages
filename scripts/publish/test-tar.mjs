@@ -17,7 +17,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
  */
 export const makeTar = (entries, gzip) => {
   const parts = [];
-  for (const { name, content = "", type = "0" } of entries) {
+  for (const { name, content = "", type = "0", prefix = "" } of entries) {
     const body = Buffer.from(content);
     const header = Buffer.alloc(512);
     header.write(name, 0, 100);
@@ -28,6 +28,7 @@ export const makeTar = (entries, gzip) => {
     header.write("00000000000\0", 136);
     header.write("        ", 148);
     header.write(type, 156);
+    header.write(prefix, 345, 155);
     header.write("ustar\0", 257);
     header.write("00", 263);
     let sum = 0;

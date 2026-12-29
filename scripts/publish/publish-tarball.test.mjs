@@ -105,7 +105,7 @@ describe("the package.json inside each tarball", () => {
     [
       "a package.json that is a symbolic link",
       (s) => raw([{ name: "package/package.json", content: "", type: "2" }]),
-      /exactly one regular/,
+      /not the plain shape/,
     ],
     [
       "a package.json that is not JSON",
@@ -115,7 +115,7 @@ describe("the package.json inside each tarball", () => {
     [
       "bytes that are not a tarball",
       () => Buffer.from("not gzip"),
-      /cannot be read as a package/,
+      /not the plain shape/,
     ],
   ];
   BAD.forEach(([what, make_, message]) => {

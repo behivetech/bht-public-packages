@@ -168,7 +168,7 @@ export const runStaging = async (ctx, token, head, release) => {
     packed,
   );
   before.forEach((line) => ctx.log(line));
-  const staged =
+  const { staged, late } =
     first.ordered.length > 0
       ? await withSession(
           {
@@ -179,11 +179,19 @@ export const runStaging = async (ctx, token, head, release) => {
           },
           () => stageBatches(ctx, { token: found, head, packed, first }),
         )
-      : new Map();
-  describeStaged(ctx, staged, before, unvouched.length > 0);
-  if (unvouched.length > 0) {
+      : { staged: new Map(), late: new Set() };
+  const lateLabels = [...late].map(ctx.label);
+  if (lateLabels.length > 0) {
+    before.push(
+      "Staged by someone else while this run was staging: check these before approving (or reject them):",
+      ...lateLabels.map((label) => `  ${label}`),
+    );
+  }
+  const unchecked = [...unvouched, ...lateLabels];
+  describeStaged(ctx, staged, before, unchecked.length > 0);
+  if (unchecked.length > 0) {
     throw new Error(
-      `Check or reject before approving: ${unvouched.join(", ")} (staged before this run, not vouched for by this run's build).`,
+      `Check or reject before approving: ${unchecked.join(", ")} (staged by someone else, not vouched for by this run's build).`,
     );
   }
 };

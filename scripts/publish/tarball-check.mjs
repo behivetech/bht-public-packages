@@ -1,4 +1,3 @@
-import { posix } from "node:path";
 import { gunzipSync } from "node:zlib";
 
 /**
@@ -9,6 +8,15 @@ import { gunzipSync } from "node:zlib";
  * hold only what a publish here uses (`access` public, and the pinned
  * registry). Anything else (`tag`, `directory`, `provenance`, ...) would
  * change where or how the version goes, and stops the run.
+ *
+ * The reader accepts one plain shape only, the one `pnpm pack` writes: ustar
+ * headers with a valid checksum, regular files (`0`) and directories (`5`),
+ * every path under `package/` (a long path uses the ustar `prefix` field),
+ * and, after the first all-zero block, nothing but zero bytes. Anything that
+ * another reader (npm unpacking with the first folder stripped, node-tar)
+ * could read differently, such as pax or GNU headers, a second top folder, a
+ * second archive or entries after the end, is refused, so what is checked is
+ * what is staged.
  */
 
 const BLOCK = 512;
@@ -16,73 +24,113 @@ const NAME_AT = 0;
 const NAME_LENGTH = 100;
 const SIZE_AT = 124;
 const SIZE_LENGTH = 12;
+const CHECKSUM_AT = 148;
+const CHECKSUM_LENGTH = 8;
 const TYPE_AT = 156;
+const MAGIC_AT = 257;
+const MAGIC = "ustar\0";
 const PREFIX_AT = 345;
 const PREFIX_LENGTH = 155;
 const OCTAL = 8;
-const PACKAGE_JSON = "package/package.json";
-/** The most one entry's content may be when it is read (a manifest is a few kilobytes), and the most a tarball may unpack to. */
+const ROOT = "package";
+const PACKAGE_JSON = `${ROOT}/package.json`;
+/** The most a `package.json` may be when it is read (a manifest is a few kilobytes), and the most a tarball may unpack to. */
 const MAX_MANIFEST_BYTES = 1024 * 1024;
 const MAX_UNPACKED_BYTES = 512 * 1024 * 1024;
 const MAX_ENTRIES = 100_000;
-const REGULAR_TYPES = new Set(["0", "\0"]);
+const FILE_TYPE = "0";
+const DIRECTORY_TYPE = "5";
 const ALLOWED_PUBLISH_KEYS = new Set(["access", "registry"]);
 
-/** A NUL-terminated field of a header as text. */
-const fieldText = (header, at, length) =>
-  header.toString("utf8", at, at + length).split("\0")[0];
+/** A NUL-terminated field of a header as text; bytes after the NUL must be NUL too. */
+const fieldText = (header, at, length) => {
+  const bytes = header.subarray(at, at + length);
+  const end = bytes.indexOf(0);
+  if (end !== -1 && bytes.subarray(end).some((byte) => byte !== 0)) {
+    throw new Error("a name field with bytes after its end");
+  }
+  return bytes.toString("utf8", 0, end === -1 ? length : end);
+};
 
-/** The size field of a header; an unreadable one (not octal digits) throws. */
-const sizeOf = (header) => {
-  const text = fieldText(header, SIZE_AT, SIZE_LENGTH).trim();
-  if (!/^[0-7]+$/.test(text)) throw new Error("unreadable entry size");
+/** An octal number field; anything but octal digits throws. */
+const octalOf = (header, at, length) => {
+  const text = fieldText(header, at, length).trim();
+  if (!/^[0-7]+$/.test(text)) throw new Error("unreadable number");
   return Number.parseInt(text, OCTAL);
 };
 
-/** The `path` a pax header record sets for the entry after it, or undefined. */
-const paxPath = (content) =>
-  /(?:^|\n)\d+ path=([^\n]*)\n/.exec(content.toString("utf8"))?.[1];
+/** Throws unless the header's checksum field is the sum of its bytes (the field itself counted as spaces). */
+const assertChecksum = (header) => {
+  let sum = 0;
+  header.forEach((byte, index) => {
+    const inField =
+      index >= CHECKSUM_AT && index < CHECKSUM_AT + CHECKSUM_LENGTH;
+    sum += inField ? 0x20 : byte;
+  });
+  // The field is six octal digits, a NUL and a space.
+  const written = header
+    .toString("utf8", CHECKSUM_AT, CHECKSUM_AT + CHECKSUM_LENGTH)
+    .replace(/[\0 ]+$/, "");
+  if (!/^[0-7]+$/.test(written) || Number.parseInt(written, OCTAL) !== sum) {
+    throw new Error("bad header checksum");
+  }
+};
+
+/** The entry's path (the ustar prefix and name), checked to sit plainly under `package/`. */
+const pathOf = (header, type) => {
+  const own = fieldText(header, NAME_AT, NAME_LENGTH);
+  const prefix = fieldText(header, PREFIX_AT, PREFIX_LENGTH);
+  const full = prefix === "" ? own : `${prefix}/${own}`;
+  const trimmed =
+    type === DIRECTORY_TYPE && full.endsWith("/") ? full.slice(0, -1) : full;
+  const parts = trimmed.split("/");
+  const plain =
+    !trimmed.includes("\\") &&
+    parts[0] === ROOT &&
+    parts.every((part) => part !== "" && part !== "." && part !== "..") &&
+    (parts.length > 1 || type === DIRECTORY_TYPE);
+  if (!plain) throw new Error("a path that is not plainly under package/");
+  return trimmed;
+};
 
 /**
- * The entries of an unpacked tar archive that are named `package/package.json`
- * (after normalizing the path), as `{ type, content }`.
+ * Walks the archive and returns its entries named `package/package.json`, as
+ * `{ type, content }`. Throws for anything outside the plain shape.
  *
  * @param {Buffer} tar
- * @returns {{ type: string, content: Buffer }[]}
+ * @returns {{ type: string, content: Buffer | null }[]}
  */
 const manifestEntries = (tar) => {
   const found = [];
   let offset = 0;
-  let pendingPath;
-  for (
-    let seen = 0;
-    offset + BLOCK <= tar.length && seen < MAX_ENTRIES;
-    seen += 1
-  ) {
+  for (let seen = 0; ; seen += 1) {
+    if (offset + BLOCK > tar.length) throw new Error("no end of archive");
     const header = tar.subarray(offset, offset + BLOCK);
     if (header.every((byte) => byte === 0)) break;
-    const size = sizeOf(header);
+    if (seen >= MAX_ENTRIES) throw new Error("too many entries");
+    assertChecksum(header);
+    if (fieldText(header, MAGIC_AT, MAGIC.length) !== "ustar") {
+      throw new Error("not a ustar header");
+    }
     const type = String.fromCharCode(header[TYPE_AT]);
+    if (type !== FILE_TYPE && type !== DIRECTORY_TYPE) {
+      throw new Error("an entry type that is not a file or a directory");
+    }
+    const path = pathOf(header, type);
+    const size = octalOf(header, SIZE_AT, SIZE_LENGTH);
     const start = offset + BLOCK;
     if (start + size > tar.length) throw new Error("entry runs past the end");
-    const prefix = fieldText(header, PREFIX_AT, PREFIX_LENGTH);
-    const own = fieldText(header, NAME_AT, NAME_LENGTH);
-    if (type === "x") pendingPath = paxPath(tar.subarray(start, start + size));
-    else if (type === "L")
-      pendingPath = fieldText(tar.subarray(start, start + size), 0, size);
-    else if (type !== "g") {
-      const path = pendingPath ?? (prefix === "" ? own : `${prefix}/${own}`);
-      pendingPath = undefined;
-      if (
-        posix.normalize(path) === PACKAGE_JSON &&
-        size <= MAX_MANIFEST_BYTES
-      ) {
-        found.push({ type, content: tar.subarray(start, start + size) });
-      } else if (posix.normalize(path) === PACKAGE_JSON) {
-        found.push({ type, content: null });
-      }
+    if (path === PACKAGE_JSON) {
+      found.push({
+        type,
+        content:
+          size <= MAX_MANIFEST_BYTES ? tar.subarray(start, start + size) : null,
+      });
     }
     offset = start + Math.ceil(size / BLOCK) * BLOCK;
+  }
+  if (tar.subarray(offset).some((byte) => byte !== 0)) {
+    throw new Error("data after the end of the archive");
   }
   return found;
 };
@@ -94,17 +142,13 @@ const packedManifest = (label, bytes) => {
     found = manifestEntries(
       gunzipSync(bytes, { maxOutputLength: MAX_UNPACKED_BYTES }),
     );
-  } catch {
+  } catch (error) {
     throw new Error(
-      `${label}: the tarball cannot be read as a package; nothing more was staged. Pack again.`,
+      `${label}: the tarball is not the plain shape \`pnpm pack\` writes (${error.message}); nothing more was staged. Pack again.`,
     );
   }
   const [only] = found;
-  if (
-    found.length !== 1 ||
-    !REGULAR_TYPES.has(only.type) ||
-    only.content === null
-  ) {
+  if (found.length !== 1 || only.type !== FILE_TYPE || only.content === null) {
     throw new Error(
       `${label}: the tarball must hold exactly one regular package/package.json (it has ${found.length}); nothing more was staged. Pack again.`,
     );

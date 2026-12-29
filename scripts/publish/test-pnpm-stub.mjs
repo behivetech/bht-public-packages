@@ -104,6 +104,11 @@ if (isPublish) {
     target,
     JSON.stringify({ name: entry.name, version: entry.version, integrity: entry.integrity ?? undefined, at: Date.now(), stagedAt: process.env.STUB_STAGE_NO_TIME ? undefined : new Date().toISOString() }) + "\\n",
   );
+  // Somebody else stages a version right after this one: { after: name, entry: {...} }.
+  const also = JSON.parse(process.env.STUB_STAGE_ALSO || "null");
+  if (isStage && also && also.after === entry.name) {
+    fs.appendFileSync(target, JSON.stringify(also.entry) + "\\n");
+  }
 }
 `;
 
@@ -115,7 +120,9 @@ if (isPublish) {
  * writes to `staged` instead, which `pnpm stage list` prints as JSON with
  * what `STUB_STAGE_PRESET` (a JSON list) already holds; `STUB_STAGE_LIST_RAW`
  * replaces the printed text, `STUB_STAGE_LIST_FAIL` makes the list fail and
- * `STUB_STAGE_NO_TIME` leaves the staging time out of what it records.
+ * `STUB_STAGE_NO_TIME` leaves the staging time out of what it records and
+ * `STUB_STAGE_ALSO` (`{ "after": name, "entry": {...} }`) has somebody else
+ * stage `entry` right after `name`.
  * `pnpm pack --out FILE` writes a real gzipped tarball (package.json and
  * README.md); `pnpm stage publish FILE` reads it back and records its
  * integrity, so a later run can compare.
