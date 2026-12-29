@@ -63,6 +63,26 @@ describe("a tarball in the plain shape", () => {
 describe("an archive that can be read more than one way is refused", () => {
   const REFUSED = [
     [
+      "a directory with content",
+      zip(
+        plain([
+          MANIFEST_FILE,
+          { name: "package/src/", type: "5", content: "hidden" },
+        ]),
+      ),
+      /a directory with content/,
+    ],
+    [
+      "a package.json in other letter case",
+      zip(
+        plain([
+          MANIFEST_FILE,
+          { name: "package/Package.json", content: EVIL.content },
+        ]),
+      ),
+      /other letter case/,
+    ],
+    [
       "a second top folder",
       zip(plain([MANIFEST_FILE, EVIL])),
       /plainly under package/,

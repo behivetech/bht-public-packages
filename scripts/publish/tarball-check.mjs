@@ -119,6 +119,12 @@ const manifestEntries = (tar) => {
     const path = pathOf(header, type);
     const size = octalOf(header, SIZE_AT, SIZE_LENGTH);
     const start = offset + BLOCK;
+    if (type === DIRECTORY_TYPE && size !== 0) {
+      throw new Error("a directory with content");
+    }
+    if (path !== PACKAGE_JSON && path.toLowerCase() === PACKAGE_JSON) {
+      throw new Error("a second package.json in other letter case");
+    }
     if (start + size > tar.length) throw new Error("entry runs past the end");
     if (path === PACKAGE_JSON) {
       found.push({
