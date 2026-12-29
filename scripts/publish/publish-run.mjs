@@ -4,17 +4,23 @@ import {
   assertNoLinkedPackageFiles,
   assertNoProjectConfig,
 } from "./checkout-checks.mjs";
-import { describePlan, planBatches } from "./publish-batches.mjs";
 import { createTags, gitTags, tagsToCreate } from "./publish-local.mjs";
 import { publishBatches } from "./publish-loop.mjs";
-import { removeStaleSessions, withSession } from "./publish-session.mjs";
-import { describeDryRun, installAndBuild } from "./publish-steps.mjs";
+import { removeStaleSessions } from "./publish-session.mjs";
+import {
+  announce,
+  describeDryRun,
+  installAndBuild,
+  withBuildSession,
+} from "./publish-steps.mjs";
 import { survey } from "./publish-survey.mjs";
-import { restorePrepared } from "./prepare-publish.mjs";
-import { findToken, takeToken } from "./npm-token.mjs";
+import { NO_TOKEN_MESSAGE, findToken, takeToken } from "./npm-token.mjs";
 import { makeContext } from "./run-context.mjs";
 import { acquireLock } from "./run-lock.mjs";
 import { currentRecord, earlierRunProblem } from "./run-record.mjs";
+import { runPacking } from "./pack-run.mjs";
+import { runStaging } from "./stage-run.mjs";
+import { runTagging } from "./tag-run.mjs";
 
 /**
  * One `pnpm publish:updated` run: publishes every public package version npmjs
@@ -23,9 +29,6 @@ import { currentRecord, earlierRunProblem } from "./run-record.mjs";
  * with their own clock and folders.
  */
 
-const NO_TOKEN_MESSAGE =
-  "No npmjs token: set NPM_TOKEN, or run `npm login` so ~/.npmrc holds one.";
-
 /** Stops (or, on a dry run, warns) about versions an earlier run on another commit never tagged: before anything is said or done. */
 const checkEarlierRun = (ctx, head) => {
   const problem = earlierRunProblem(ctx, head);
@@ -33,42 +36,14 @@ const checkEarlierRun = (ctx, head) => {
   if (problem !== undefined) ctx.log(`Dry run, warning: ${problem}`);
 };
 
-/** Tells the plan: how many versions, in which batches, when each starts. */
-const announce = (ctx, first) => {
-  const plan = planBatches(
-    first.ordered,
-    ctx.options.batch,
-    first.newestPublishMs,
-    ctx.now(),
-  );
-  describePlan(plan, {
-    size: ctx.options.batch,
-    versionOf: ctx.versionOf,
-    isNew: (name) => first.missing.has(name),
-  }).forEach((line) => ctx.log(line));
-};
-
 /** Installs, builds and publishes everything the first survey found. */
 const buildAndPublish = async (ctx, first, token, head, release) => {
   const found = findToken(token, ctx.registry);
   if (!found) throw new Error(NO_TOKEN_MESSAGE);
-  await withSession(
-    {
-      tmp: ctx.tmp,
-      onClose: (reason) => {
-        try {
-          restorePrepared(ctx.root);
-        } finally {
-          // The lock stays until the final survey and the tags are done; only a signal ends the whole run here.
-          if (reason === "signal") release();
-        }
-      },
-    },
-    async (session) => {
-      installAndBuild(ctx, first.ordered, session.emptyConfig);
-      await publishBatches(ctx, { session, token: found, head });
-    },
-  );
+  await withBuildSession(ctx, release, async (session) => {
+    installAndBuild(ctx, first.ordered, session.emptyConfig);
+    await publishBatches(ctx, { session, token: found, head });
+  });
 };
 
 /** Tags what this run (and an earlier cut-off one on this commit) published and npm now serves, then says it is done. */
@@ -90,14 +65,8 @@ const tagAndFinish = (ctx, head, first, final) => {
   );
 };
 
-/** The run, with the lock held: checks, plan, then a dry run's report or the real publish. */
-const runLocked = async (ctx, token, release) => {
-  assertNoProjectConfig(ctx.root, ctx.dirs);
-  assertNoLinkedPackageFiles(ctx.root, ctx.dirs);
-  if (!ctx.options.dryRun) removeStaleSessions(ctx.tmp);
-  assertCheckout(ctx);
-  const head = ctx.capture("git", ["rev-parse", "HEAD"]);
-  checkEarlierRun(ctx, head);
+/** A publish: the plan, then a dry run's report or the real publish and the tags. */
+const runPublishing = async (ctx, token, head, release) => {
   const first = await survey(ctx);
   announce(ctx, first);
   if (ctx.options.dryRun) {
@@ -116,10 +85,29 @@ const runLocked = async (ctx, token, release) => {
   }
 };
 
+/** What each mode of the command runs after the checks; a run with none of them is a publish. */
+const MODES = [
+  ["tags", runTagging],
+  ["pack", runPacking],
+  ["stage", runStaging],
+];
+
+/** The run, with the lock held: the checks, then the mode's work: a publish, or `--pack`, `--stage` or `--tags`. */
+const runLocked = async (ctx, token, release) => {
+  assertNoProjectConfig(ctx.root, ctx.dirs);
+  assertNoLinkedPackageFiles(ctx.root, ctx.dirs);
+  if (!ctx.options.dryRun) removeStaleSessions(ctx.tmp);
+  assertCheckout(ctx);
+  const head = ctx.capture("git", ["rev-parse", "HEAD"]);
+  checkEarlierRun(ctx, head);
+  const work = MODES.find(([key]) => ctx.options[key])?.[1] ?? runPublishing;
+  await work(ctx, token, head, release);
+};
+
 /**
  * Runs one publish. Throws an Error whose message is the one line to show.
  *
- * @param {{ batch: number, dryRun: boolean }} options from `parseArgs`
+ * @param {{ batch: number, dryRun: boolean, pack?: true, stage?: true, tags?: true }} options from `parseArgs`
  * @param {object} io see `makeContext`
  */
 export const runPublish = async (options, io) => {

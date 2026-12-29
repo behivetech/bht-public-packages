@@ -9,7 +9,11 @@ import { runPublish } from "./publish-run.mjs";
  * not have yet, new packages and updates alike, a batch at a time. Read
  * README.md, "Publishing", before the first run. `--dry-run` prints the
  * batches and the schedule and publishes nothing; `--batch N` makes the
- * batches smaller than 9.
+ * batches smaller than 9. Three modes replace the publish, and none combines
+ * with another: `--pack` builds and packs each version into a folder (no
+ * token); `--stage` sends those tarballs to npm's staging area (a maintainer
+ * approves the staged versions later; it installs and builds nothing); `--tags`
+ * tags the versions npmjs serves that have no tag.
  */
 const here = fileURLToPath(import.meta.url);
 const ROOT = resolve(dirname(here), "..", "..");

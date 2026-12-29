@@ -33,7 +33,39 @@ pnpm build
 
 ## Publishing
 
-For the maintainers who release the packages. `pnpm publish:updated` publishes every package version in `packages/` that npmjs does not list yet, new packages and updated ones alike. It asks the registry, not git, so a version that is already out is skipped and a run that stopped halfway is resumed by running it again.
+For the maintainers who release the packages. There are two ways: the Publish workflow on GitHub, the usual one, and `pnpm publish:updated` from a maintainer's machine, the by-hand path. Both ask the registry, not git, so a version that is already out is skipped and a run that stopped halfway is resumed by running it again.
+
+### With the Publish workflow
+
+The workflow starts only when a maintainer starts it: the Actions tab (Publish, Run workflow), or the command line. Start with the dry run, which prints the plan and changes nothing, then start again for real:
+
+```sh
+gh workflow run publish.yml -f step=stage -f dry_run=true
+gh workflow run publish.yml -f step=stage -f dry_run=false
+```
+
+`dry_run` is on by default. A start from a branch other than `main` runs nothing. Two starts, in this order:
+
+1. **`step=stage`** runs two jobs. The `build` job holds no secret: it does the checks, asks npmjs which versions it lacks, installs, builds, writes each package's description, homepage and `Docs:` line as a publish does, packs a tarball for each version and keeps them as a one-day artifact. It prints each version with its integrity. The `stage` job holds the token and installs and builds nothing: it downloads those tarballs, checks the manifest against the workspace (the commit, the package names, the versions, the file names) and each tarball against the manifest's sha512, then reads the `package.json` inside each file: its name and version must be the manifest's, and its `publishConfig` may hold only `access` (public) and the pinned registry. It stages those exact bytes, from a temporary file outside the pack folder that is deleted afterwards, with `pnpm stage publish <file>`, in batches of 9 with 620 seconds between batches (the pace of a by-hand run: npmjs may count a staging against its publish limit). A run that failed is started again and stages only what is left. Nothing is on npm yet. The log lists each version it staged with its integrity, and, separately, every version that was already staged before the run. A run that found versions staged before it, whose digest differs from this run's build or cannot be compared, stages the rest and then ends as failed, naming them, until they are checked or rejected.
+2. **A maintainer approves** the staged versions: on npmjs.com, the Staged Packages tab (up to 100 versions, one per package, in one confirmation with 2FA), or `pnpm stage approve <stage-id>...` with the ids that `pnpm stage list` shows (one one-time password). Before approving, compare each staged version with the run's log. A version the log names as staged before the run is checked by hand, or rejected. With more than 100 staged versions, approve dependencies before the packages that depend on them.
+3. **`step=tag`** tags the commit of `main` with `<name>@<version>` for each version npmjs now serves that has no tag, and pushes exactly those tags by name. It uses no npm token and installs and builds nothing. A tag marks the commit of `main` at the time of the tag run that holds that version, so start it soon after the approval. If a by-hand publish left tags unpushed, push them first (`git push origin --tags`): a tag run stops on versions an earlier by-hand run published and never tagged.
+
+To check a version afterwards: `npm view <name>@<version> version`.
+
+One-time setup, by name only, all of it left to the owner:
+
+- The GitHub Environment `npm-stage`, with deployment branches set to "Selected branches and tags" and one branch rule, `main`, and no tag rule. Optional: a required reviewer on the Environment.
+- The secret `NPM_STAGE_TOKEN`, stored only as a secret of that Environment, never as a repository or organization secret.
+- A new npm token for it, used for nothing else (never the token of a by-hand run): it has an expiry, covers only the `@behivetech` packages with "Read and write (stage only)", and carries no organization permission.
+- Optional: a tag ruleset that blocks updating and deleting the `@behivetech/*` tags.
+
+The root `package.json` must name `packageManager` and `devEngines`; each release brings both. The tag job uses only the workflow's own token (`contents: write`), given to the one push step.
+
+The token can only stage, but a stage-only token is not harmless: it can still move a dist-tag, deprecate a version, or stage a file that then waits. The approval, with a maintainer's 2FA, is the control, so read what you approve. The workflow calls the script as `node scripts/publish/publish-updated.mjs` (`--pack`, `--stage`, `--tags`), never through `pnpm publish:updated`. The by-hand path below stays as it is.
+
+### By hand
+
+`pnpm publish:updated` publishes every package version in `packages/` that npmjs does not list yet, new packages and updated ones alike. Three flags replace the publish, and no two combine: `--pack` builds and packs each version into `.publish/pack` with a manifest (no token); `--stage` stages those tarballs (token from `NPM_TOKEN`, a stage-only token; no install, no build); `--tags` tags what npmjs serves and has no tag yet. Each takes `--dry-run`.
 
 ### Before a run
 
@@ -71,7 +103,7 @@ What the empty config does and does not do: install and build run with npm's use
 
 Each `pnpm publish` gets a temporary npmrc that holds the token, in a folder made only for that publish and removed right after it, and runs with `--ignore-scripts`, `--ignore-pnpmfile` and a `--registry https://registry.npmjs.org/` argument. Install and build never see that folder: they get another one, which holds only the empty config. The empty config's folder is removed when the run ends, fails or is interrupted with Ctrl-C, `SIGTERM` or `SIGHUP`. Folder names are `bht-publish-<process id>-...`, and each real run removes the folders whose process is gone, never another running clone's. A run killed outright (`kill -9`, power loss) cannot clean up: a token folder stays in the temporary folder (readable only by you) until the next real run starts, so delete the `bht-publish-*` folder in your temporary directory yourself if you will not run again soon.
 
-The risk that remains: a package script that install or build runs can start a process that outlives it and watches the temporary folder for the next token file. Closing that fully needs npm trusted publishing (OIDC) from CI, so that no token exists on a laptop; that is the owner's decision, and until then run the command only on a checkout of `main` that you trust.
+The risk that remains on the by-hand path: a package script that install or build runs can start a process that outlives it and watches the temporary folder for the next token file. The Publish workflow keeps the token out of the job that installs and builds, and what it holds can only stage: an approval needs a maintainer's 2FA. For a by-hand run, run the command only on a checkout of `main` that you trust.
 
 ### Resuming and interruptions
 
@@ -81,7 +113,7 @@ The risk that remains: a package script that install or build runs can start a p
 
 ### After a run
 
-The tags are created locally. Push them with:
+The tags of a by-hand publish are created locally. Push them with:
 
 ```sh
 git push origin --tags

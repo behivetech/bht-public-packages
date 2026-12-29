@@ -1,23 +1,57 @@
 import { rmSync } from "node:fs";
 import { join } from "node:path";
-import { buildClosure } from "./publish-batches.mjs";
+import { buildClosure, describePlan, planBatches } from "./publish-batches.mjs";
 import { gitTags, tagsToCreate } from "./publish-local.mjs";
 import { prepareForPublish, restorePrepared } from "./prepare-publish.mjs";
-import { configEnv, withTokenFile } from "./publish-session.mjs";
+import { configEnv, withSession, withTokenFile } from "./publish-session.mjs";
 import { currentRecord } from "./run-record.mjs";
 
 /**
  * The steps of a real run that touch pnpm: install and build, one publish,
- * and what a dry run reports in place of them.
+ * and what a dry run reports in place of them. (Staging a tarball is in
+ * `stage-send.mjs`, packing one in `pack-steps.mjs`.)
  */
 
 /** How many tags a dry run lists by name. */
 const TAGS_SHOWN = 5;
 
 /** Passed to every pnpm call: a `pnpmfile` a release brought in must not run, whatever the workspace file says. */
-const IGNORE_PNPMFILE = "--ignore-pnpmfile";
+export const IGNORE_PNPMFILE = "--ignore-pnpmfile";
 
-const trimSlashes = (url) => url.replace(/\/+$/, "");
+/** The value of every `--registry` argument: the run's one registry, with one trailing slash. */
+export const registryArgument = (ctx) => `${ctx.registry.replace(/\/+$/, "")}/`;
+
+/** Tells the plan: how many versions, in which batches, when each starts. `verb` is what the run does with them: publish, stage or pack. */
+export const announce = (ctx, first, verb = "publish") => {
+  const plan = planBatches(
+    first.ordered,
+    ctx.options.batch,
+    first.newestPublishMs,
+    ctx.now(),
+  );
+  describePlan(plan, {
+    size: ctx.options.batch,
+    versionOf: ctx.versionOf,
+    isNew: (name) => first.missing.has(name),
+    verb,
+  }).forEach((line) => ctx.log(line));
+};
+
+/** A session for install and build: its empty npm config hides the maintainer's own, and the files a publish rewrites are put back however it ends. The lock stays until the run is done; only a signal ends the whole run here. */
+export const withBuildSession = (ctx, release, work) =>
+  withSession(
+    {
+      tmp: ctx.tmp,
+      onClose: (reason) => {
+        try {
+          restorePrepared(ctx.root);
+        } finally {
+          if (reason === "signal") release();
+        }
+      },
+    },
+    work,
+  );
 
 /** Installs from the lockfile and builds only the packages to publish and what they need, from a clean `dist/`. The built set is kept: nothing else is published. */
 export const installAndBuild = (ctx, ordered, emptyConfig) => {
@@ -50,25 +84,26 @@ export const assertBuilt = (ctx, name) => {
   }
 };
 
+/** The arguments a publish and a staging share: no lifecycle scripts, no pnpmfile, public access, the run's one registry. */
+export const sendFlags = (ctx) => [
+  "--no-git-checks",
+  "--ignore-scripts",
+  IGNORE_PNPMFILE,
+  "--access",
+  "public",
+  "--registry",
+  registryArgument(ctx),
+];
+
 /** The `pnpm publish` call: no lifecycle scripts and no pnpmfile run while the token's npmrc exists. */
 const publishCommand = (ctx, session, token, name) =>
   withTokenFile(
     { tmp: session.tmp, host: new URL(ctx.registry).host, token },
     (file) =>
-      ctx.run(
-        "pnpm",
-        [
-          "publish",
-          "--no-git-checks",
-          "--ignore-scripts",
-          IGNORE_PNPMFILE,
-          "--access",
-          "public",
-          "--registry",
-          `${trimSlashes(ctx.registry)}/`,
-        ],
-        { env: configEnv(file), cwd: ctx.dirs.get(name) },
-      ),
+      ctx.run("pnpm", ["publish", ...sendFlags(ctx)], {
+        env: configEnv(file),
+        cwd: ctx.dirs.get(name),
+      }),
   );
 
 /** Publishes one package: its files are rewritten for the publish, the token exists only while pnpm runs, both are gone after. */

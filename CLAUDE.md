@@ -22,7 +22,8 @@ Every other root file is this repository's own and may be edited: this file, `RE
 - Install: `pnpm install --frozen-lockfile`. Build every package: `pnpm build`.
 - Test the publish scripts: `node --test scripts/publish/*.test.mjs`.
 - Publish: `pnpm publish:updated` publishes every package version npm does not have yet (README, "Publishing"). It runs only when the owner asks. Run `pnpm publish:updated --dry-run` first and show the owner its list of packages and versions; the real run starts only after the owner's yes. The npm token is the owner's: never print it, and never write it to a file or a commit.
-- After a publish, push the tags it made: `git push origin --tags`.
+- After a by-hand publish, push the tags it made: `git push origin --tags`.
+- The Publish workflow (`.github/workflows/publish.yml`) starts only when the owner asks, never on a schedule or a push. Its order: `step=stage` (a `build` job with no secret, then a `stage` job that holds the token and installs and builds nothing), the owner approves the staged versions on npmjs after comparing them with the run's log, then `step=tag` (tags the commit of `main` at the time of the tag run and pushes those tags by name). An agent starts it with `dry_run=true` only; `dry_run=false` needs the owner's yes for that one start. The workflow calls `node scripts/publish/publish-updated.mjs`, never `pnpm publish:updated`. Its token (`NPM_STAGE_TOKEN`, Environment `npm-stage`) can only stage: never print it or write it anywhere.
 
 ## Rules
 

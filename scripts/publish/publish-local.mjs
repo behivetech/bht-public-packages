@@ -14,13 +14,16 @@ const BATCH_PREFIX = "--batch=";
  * Reads `publish:updated` arguments.
  *
  * @param {string[]} argv
- * @returns {{ batch: number, dryRun: boolean }}
+ * @returns {{ batch: number, dryRun: boolean, pack?: true, stage?: true, tags?: true }} `pack`, `stage` and `tags` are there only when `--pack`, `--stage` or `--tags` was given
  */
 export const parseArgs = (argv) => {
   const options = { batch: MAX_PER_BATCH, dryRun: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--dry-run") options.dryRun = true;
+    else if (arg === "--stage") options.stage = true;
+    else if (arg === "--tags") options.tags = true;
+    else if (arg === "--pack") options.pack = true;
     else if (arg === "--batch" || arg.startsWith(BATCH_PREFIX)) {
       const value =
         arg === "--batch" ? argv[(index += 1)] : arg.slice(BATCH_PREFIX.length);
@@ -32,6 +35,10 @@ export const parseArgs = (argv) => {
       }
       options.batch = size;
     } else throw new Error(`Unknown argument ${arg}.`);
+  }
+  const modes = ["pack", "stage", "tags"].filter((mode) => options[mode]);
+  if (modes.length > 1) {
+    throw new Error(`--${modes[0]} and --${modes[1]} cannot be used together.`);
   }
   return options;
 };
@@ -144,14 +151,18 @@ export const gitTags = (capture) =>
  * @param {string[]} tags
  * @param {(command: string, args: string[]) => void} run
  * @param {(line: string) => void} [log]
+ * @param {string} [hint] what the closing line says to do next
  */
-export const createTags = (tags, run, log = console.log) => {
+export const createTags = (
+  tags,
+  run,
+  log = console.log,
+  hint = "Push them with: git push origin --tags",
+) => {
   if (tags.length === 0) {
     log("Tags: nothing new to tag.");
   } else {
     tags.forEach((tag) => run("git", ["tag", "-a", tag, "-m", tag]));
-    log(
-      `Created ${tags.length} tag(s). Push them with: git push origin --tags`,
-    );
+    log(`Created ${tags.length} tag(s). ${hint}`);
   }
 };
