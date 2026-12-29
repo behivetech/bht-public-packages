@@ -23,14 +23,31 @@ const entry = {
   at: Date.now(),
 };
 const isStage = args[0] === "stage";
-const isPublish = args[0] === "publish" || (isStage && args[1] === "publish");
-if (isPublish) {
+const isStagePublish = isStage && args[1] === "publish";
+const isPublish = args[0] === "publish" || isStagePublish;
+if (args[0] === "pack") {
+  // A tarball stand-in: the package's manifest and README as the pack found them.
   const manifest = JSON.parse(read(path.join(process.cwd(), "package.json")));
+  const out = args[args.indexOf("--out") + 1];
+  entry.out = out;
+  entry.description = manifest.description ?? null;
+  fs.writeFileSync(out, JSON.stringify({
+    name: manifest.name,
+    version: manifest.version,
+    description: manifest.description ?? null,
+    homepage: manifest.homepage ?? null,
+    readme: read(path.join(process.cwd(), "README.md")),
+  }));
+}
+if (isPublish) {
+  // A staged tarball carries its own manifest; a publish reads the package folder.
+  entry.tarball = isStagePublish ? args[2] : null;
+  const manifest = JSON.parse(read(isStagePublish ? args[2] : path.join(process.cwd(), "package.json")));
   entry.name = manifest.name;
   entry.version = manifest.version;
   entry.description = manifest.description ?? null;
   entry.homepage = manifest.homepage ?? null;
-  entry.readme = read(path.join(process.cwd(), "README.md"));
+  entry.readme = isStagePublish ? manifest.readme : read(path.join(process.cwd(), "README.md"));
 }
 if (args.includes("build")) {
   const dists = [];
@@ -63,7 +80,7 @@ if (isPublish) {
   const target = isStage ? process.env.STUB_STAGED : process.env.STUB_PUBLISHED;
   fs.appendFileSync(
     target,
-    JSON.stringify({ name: entry.name, version: entry.version, at: Date.now(), stagedAt: new Date().toISOString() }) + "\\n",
+    JSON.stringify({ name: entry.name, version: entry.version, at: Date.now(), stagedAt: process.env.STUB_STAGE_NO_TIME ? undefined : new Date().toISOString() }) + "\\n",
   );
 }
 `;
@@ -75,7 +92,9 @@ if (isPublish) {
  * `published`, which the stub registry then serves. `pnpm stage publish`
  * writes to `staged` instead, which `pnpm stage list` prints as JSON with
  * what `STUB_STAGE_PRESET` (a JSON list) already holds; `STUB_STAGE_LIST_RAW`
- * replaces the printed text and `STUB_STAGE_LIST_FAIL` makes the list fail.
+ * replaces the printed text, `STUB_STAGE_LIST_FAIL` makes the list fail and
+ * `STUB_STAGE_NO_TIME` leaves the staging time out of what it records.
+ * `pnpm pack --out FILE` writes a JSON stand-in for the tarball.
  */
 export const installPnpmStub = () => {
   const dir = tempDir("publish-stub-");

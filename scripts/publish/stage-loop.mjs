@@ -1,25 +1,48 @@
 import { assertStillCleanAt } from "./checkout-checks.mjs";
+import { packPath, verifiedTarball } from "./pack-folder.mjs";
 import { waitSeconds } from "./publish-batches.mjs";
 import { newestPublishOf, waitOutGap } from "./publish-loop.mjs";
-import { assertBuilt, stageOne } from "./publish-steps.mjs";
+import { configEnv, withTokenFile } from "./publish-session.mjs";
+import { sendFlags } from "./publish-steps.mjs";
 import { stageSurvey } from "./stage-survey.mjs";
 
 /**
  * Stages, batch after batch, until nothing is left to stage. The batches and
  * the gap are the ones of a real publish (npmjs may count a staging against
- * its publish limit, so the pace is kept). Nothing waits for npm to serve a
- * version, because a staged version is not served until a maintainer approves
- * it, and nothing is tagged or recorded: the versions are not out yet.
+ * its publish limit, so the pace is kept). It stages tarballs the pack step
+ * made: it installs nothing, builds nothing and runs no package script. Each
+ * tarball's integrity is checked against the manifest just before it goes.
+ * Nothing waits for npm to serve a version, because a staged version is not
+ * served until a maintainer approves it, and nothing is tagged or recorded.
  */
 
-/** Stages the next batch, one package at a time, each after a fresh look at the checkout. */
-const stageBatch = async (ctx, run, loop) => {
+/** The `pnpm stage publish` call for one tarball: the token exists only in a temporary npmrc while pnpm runs. */
+const stageCommand = (ctx, token, entry) =>
+  withTokenFile(
+    { tmp: ctx.tmp, host: new URL(ctx.registry).host, token },
+    (file) =>
+      ctx.run(
+        "pnpm",
+        ["stage", "publish", packPath(ctx, entry.file), ...sendFlags(ctx)],
+        { env: configEnv(file) },
+      ),
+  );
+
+/** Stages the next batch, one tarball at a time, each after a fresh look at the checkout and at the tarball. */
+const stageBatch = (ctx, run, loop) => {
   for (const name of loop.state.ordered.slice(0, ctx.options.batch)) {
+    const entry = run.packed.get(name);
+    if (entry === undefined) {
+      throw new Error(
+        `${ctx.label(name)} is not in the pack manifest; nothing more was staged. Pack again.`,
+      );
+    }
     assertStillCleanAt(ctx, run.head);
-    assertBuilt(ctx, name);
-    stageOne(ctx, run.session, run.token, name);
+    verifiedTarball(ctx, entry);
+    ctx.log(`Staging ${ctx.label(name)} ${entry.integrity}`);
+    stageCommand(ctx, run.token, entry);
     loop.lastPublishMs = ctx.now();
-    loop.doneHere.add(name);
+    loop.staged.set(name, entry.integrity);
   }
 };
 
@@ -27,26 +50,24 @@ const stageBatch = async (ctx, run, loop) => {
 const nextStep = async (ctx, run, loop) => {
   const wait = waitSeconds(newestPublishOf(loop), ctx.now());
   if (wait > 0) await waitOutGap(ctx, loop.state, wait);
-  else await stageBatch(ctx, run, loop);
-  loop.state = await stageSurvey(ctx, run.token, loop.doneHere);
+  else stageBatch(ctx, run, loop);
+  loop.state = await stageSurvey(ctx, run.token, {
+    doneHere: new Set(loop.staged.keys()),
+    assumedMs: loop.state.assumedMs ?? undefined,
+  });
 };
 
 /**
  * Stages until every version npmjs lacks is staged.
  *
  * @param {object} ctx the run's context
- * @param {{ session: object, token: string, head: string }} run the session, the token and the commit being staged
- * @returns {Promise<Set<string>>} the names this run staged
+ * @param {{ token: string, head: string, packed: Map<string, object>, first: object }} run the token, the commit, the manifest's entries and the survey the run started from
+ * @returns {Promise<Map<string, string>>} what this run staged: name to integrity
  */
 export const stageBatches = async (ctx, run) => {
-  const doneHere = new Set();
-  const loop = {
-    state: await stageSurvey(ctx, run.token, doneHere),
-    lastPublishMs: null,
-    doneHere,
-  };
+  const loop = { state: run.first, lastPublishMs: null, staged: new Map() };
   while (loop.state.ordered.length > 0) {
     await nextStep(ctx, run, loop);
   }
-  return doneHere;
+  return loop.staged;
 };

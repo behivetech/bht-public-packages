@@ -32,7 +32,14 @@ const entriesOf = (json) => {
   return entries;
 };
 
-/** One entry as `{ label, ms }`; throws when it names no package and version. */
+/** A digest the list may carry for an entry, at the top or under `dist`. */
+const digestOf = (entry, key) =>
+  firstString(entry, [key]) ??
+  (entry.dist !== null && typeof entry.dist === "object"
+    ? firstString(entry.dist, [key])
+    : undefined);
+
+/** One entry as `{ label, ms, integrity, shasum }`; throws when it names no package and version. */
 const readEntry = (entry) => {
   const isObject = entry !== null && typeof entry === "object";
   const name = isObject ? firstString(entry, NAME_KEYS) : undefined;
@@ -43,6 +50,8 @@ const readEntry = (entry) => {
   return {
     label: `${name}@${entry.version}`,
     ms: Number.isNaN(time) ? null : time,
+    integrity: digestOf(entry, "integrity"),
+    shasum: digestOf(entry, "shasum"),
   };
 };
 
@@ -50,7 +59,7 @@ const readEntry = (entry) => {
  * Reads the text `pnpm stage list --json` printed.
  *
  * @param {string} text the command's standard output
- * @returns {{ staged: Set<string>, newestMs: number | null }} every `name@version` staged, and the newest staging time when the answer gives one
+ * @returns {{ staged: Set<string>, details: Map<string, { integrity?: string, shasum?: string }>, newestMs: number | null, timeUnknown: boolean }} every `name@version` staged with the digests the answer carries, the newest staging time when it gives one, and whether it holds entries yet no readable time
  */
 export const parseStageList = (text) => {
   let entries;
@@ -64,7 +73,14 @@ export const parseStageList = (text) => {
   const times = read.map(({ ms }) => ms).filter((ms) => ms !== null);
   return {
     staged: new Set(read.map(({ label }) => label)),
+    details: new Map(
+      read.map(({ label, integrity, shasum }) => [
+        label,
+        { integrity, shasum },
+      ]),
+    ),
     newestMs: times.length > 0 ? Math.max(...times) : null,
+    timeUnknown: read.length > 0 && times.length === 0,
   };
 };
 
@@ -97,25 +113,40 @@ export const listStaged = (ctx, token) => {
 
 /**
  * One registry round of a staging run: what npmjs lacks and nobody has staged
- * yet (dependencies first), and the newest time of any publish or staging.
- * Without a token (a dry run on a machine that has none) nothing is asked of
- * the staging area and `staged` is null.
+ * yet (dependencies first), the versions of that plan that were staged
+ * already, and the newest time of any publish or staging. When the staged
+ * list holds entries and none has a readable time, the newest staging is
+ * taken as now (`assumedMs`, kept from the first round so the run does not
+ * wait again and again): the run then waits the full gap. Without a token (a
+ * dry run on a machine that has none) nothing is asked of the staging area and
+ * `staged` is null.
  *
  * @param {object} ctx the run's context
  * @param {string | undefined} token the npm token, if there is one
- * @param {Set<string>} [doneHere] names this run staged already, whatever the list says
- * @returns {Promise<object>} what `survey` returns, plus `staged` (a set of `name@version`, or null)
+ * @param {{ doneHere?: Set<string>, assumedMs?: number }} [options] `doneHere`: names this run staged already, whatever the list says; `assumedMs`: the time an earlier round assumed
+ * @returns {Promise<object>} what `survey` returns, plus `staged` (a set of `name@version`, or null), `alreadyStaged` (`{ name, integrity, shasum }` of the plan's versions that were staged before) and `assumedMs`
  */
-export const stageSurvey = async (ctx, token, doneHere = new Set()) => {
+export const stageSurvey = async (ctx, token, options = {}) => {
+  const { doneHere = new Set(), assumedMs } = options;
   const base = await survey(ctx);
   const listed = token === undefined ? null : listStaged(ctx, token);
-  const isDone = (name) =>
-    doneHere.has(name) || listed?.staged.has(ctx.label(name)) === true;
+  const isListed = (name) => listed?.staged.has(ctx.label(name)) === true;
+  const assumed = listed?.timeUnknown ? (assumedMs ?? ctx.now()) : null;
   return {
     ...base,
-    ordered: base.ordered.filter((name) => !isDone(name)),
+    ordered: base.ordered.filter(
+      (name) => !doneHere.has(name) && !isListed(name),
+    ),
     staged: listed?.staged ?? null,
+    alreadyStaged: base.ordered
+      .filter((name) => !doneHere.has(name) && isListed(name))
+      .map((name) => ({ name, ...listed.details.get(ctx.label(name)) })),
+    assumedMs: assumed,
     newestPublishMs:
-      Math.max(base.newestPublishMs ?? 0, listed?.newestMs ?? 0) || null,
+      Math.max(
+        base.newestPublishMs ?? 0,
+        listed?.newestMs ?? 0,
+        assumed ?? 0,
+      ) || null,
   };
 };

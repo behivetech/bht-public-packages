@@ -14,7 +14,7 @@ const BATCH_PREFIX = "--batch=";
  * Reads `publish:updated` arguments.
  *
  * @param {string[]} argv
- * @returns {{ batch: number, dryRun: boolean, stage?: true, tags?: true }} `stage` and `tags` are there only when `--stage` or `--tags` was given
+ * @returns {{ batch: number, dryRun: boolean, pack?: true, stage?: true, tags?: true }} `pack`, `stage` and `tags` are there only when `--pack`, `--stage` or `--tags` was given
  */
 export const parseArgs = (argv) => {
   const options = { batch: MAX_PER_BATCH, dryRun: false };
@@ -23,6 +23,7 @@ export const parseArgs = (argv) => {
     if (arg === "--dry-run") options.dryRun = true;
     else if (arg === "--stage") options.stage = true;
     else if (arg === "--tags") options.tags = true;
+    else if (arg === "--pack") options.pack = true;
     else if (arg === "--batch" || arg.startsWith(BATCH_PREFIX)) {
       const value =
         arg === "--batch" ? argv[(index += 1)] : arg.slice(BATCH_PREFIX.length);
@@ -35,8 +36,9 @@ export const parseArgs = (argv) => {
       options.batch = size;
     } else throw new Error(`Unknown argument ${arg}.`);
   }
-  if (options.stage && options.tags) {
-    throw new Error("--stage and --tags cannot be used together.");
+  const modes = ["pack", "stage", "tags"].filter((mode) => options[mode]);
+  if (modes.length > 1) {
+    throw new Error(`--${modes[0]} and --${modes[1]} cannot be used together.`);
   }
   return options;
 };

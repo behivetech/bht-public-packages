@@ -37,27 +37,35 @@ For the maintainers who release the packages. There are two ways: the Publish wo
 
 ### With the Publish workflow
 
-The workflow starts only when a maintainer starts it: the Actions tab (Publish, Run workflow), or
+The workflow starts only when a maintainer starts it: the Actions tab (Publish, Run workflow), or the command line. Start with the dry run, which prints the plan and changes nothing, then start again for real:
 
 ```sh
+gh workflow run publish.yml -f step=stage -f dry_run=true
 gh workflow run publish.yml -f step=stage -f dry_run=false
 ```
 
-It runs on `main` only and takes two starts, in this order:
+`dry_run` is on by default. A start from a branch other than `main` runs nothing. Two starts, in this order:
 
-1. **`step=stage`** stages every package version npmjs lacks, in batches of 9 with 620 seconds between batches (the pace of a by-hand run: npmjs may count a staging against its publish limit). The token can stage and cannot publish, so nothing is on npm yet. A run that failed is started again and stages only what is left.
-2. **A maintainer approves** the staged versions: on npmjs.com, the Staged Packages tab (up to 100 versions, one per package, in one confirmation with 2FA), or `pnpm stage approve <stage-id>...` with the ids that `pnpm stage list` shows (one one-time password).
-3. **`step=tag`** tags the commit of `main` with `<name>@<version>` for each version npmjs now serves that has no tag, and pushes exactly those tags by name. It uses no npm token and installs and builds nothing. A tag marks the commit of `main` at the time of the tag run that holds that version, so start it soon after the approval.
+1. **`step=stage`** runs two jobs. The `build` job holds no secret: it does the checks, asks npmjs which versions it lacks, installs, builds, writes each package's description, homepage and `Docs:` line as a publish does, packs a tarball for each version and keeps them as a one-day artifact. It prints each version with its integrity. The `stage` job holds the token and installs and builds nothing: it downloads those tarballs, checks each against the manifest (the commit, the package names, the versions, the file names, the integrity) and stages them with `pnpm stage publish <tarball>`, in batches of 9 with 620 seconds between batches (the pace of a by-hand run: npmjs may count a staging against its publish limit). A run that failed is started again and stages only what is left. Nothing is on npm yet. The log lists each version it staged with its integrity, and, separately, every version that was already staged before the run.
+2. **A maintainer approves** the staged versions: on npmjs.com, the Staged Packages tab (up to 100 versions, one per package, in one confirmation with 2FA), or `pnpm stage approve <stage-id>...` with the ids that `pnpm stage list` shows (one one-time password). Before approving, compare each staged version with the run's log. A version the log names as staged before the run is checked by hand, or rejected. With more than 100 staged versions, approve dependencies before the packages that depend on them.
+3. **`step=tag`** tags the commit of `main` with `<name>@<version>` for each version npmjs now serves that has no tag, and pushes exactly those tags by name. It uses no npm token and installs and builds nothing. A tag marks the commit of `main` at the time of the tag run that holds that version, so start it soon after the approval. If a by-hand publish left tags unpushed, push them first (`git push origin --tags`): a tag run stops on versions an earlier by-hand run published and never tagged.
 
-`dry_run` is on by default: a start with it on prints the plan (or the tags it would make) and changes nothing. Make the first start a dry run. To check a version afterwards: `npm view <name>@<version> version`.
+To check a version afterwards: `npm view <name>@<version> version`.
 
-One-time setup, by name: a granular npm token with "Read and write (stage only)" on the `@behivetech` scope, stored as the secret `NPM_STAGE_TOKEN` of the GitHub Environment `npm-stage`, which is limited to `main`. The workflow reads the package manager from `packageManager` and Node from `devEngines` in the root `package.json`; each release brings both.
+One-time setup, by name only, all of it left to the owner:
 
-The workflow runs `pnpm publish:updated --stage` for the first start and `--tags` for the second. The by-hand path below stays as it is.
+- The GitHub Environment `npm-stage`, with deployment branches set to "Selected branches and tags" and one branch rule, `main`, and no tag rule. Optional: a required reviewer on the Environment.
+- The secret `NPM_STAGE_TOKEN`, stored only as a secret of that Environment, never as a repository or organization secret.
+- A new npm token for it, used for nothing else (never the token of a by-hand run): it has an expiry, covers only the `@behivetech` packages with "Read and write (stage only)", and carries no organization permission.
+- Optional: a tag ruleset that blocks updating and deleting the `@behivetech/*` tags.
+
+The root `package.json` must name `packageManager` and `devEngines`; each release brings both. The tag job uses only the workflow's own token (`contents: write`), given to the one push step.
+
+The token can only stage, but a stage-only token is not harmless: it can still move a dist-tag, deprecate a version, or stage a file that then waits. The approval, with a maintainer's 2FA, is the control, so read what you approve. The workflow calls the script as `node scripts/publish/publish-updated.mjs` (`--pack`, `--stage`, `--tags`), never through `pnpm publish:updated`. The by-hand path below stays as it is.
 
 ### By hand
 
-`pnpm publish:updated` publishes every package version in `packages/` that npmjs does not list yet, new packages and updated ones alike. `--stage` stages them instead (token from `NPM_TOKEN`, a stage-only token), and `--tags` tags what npmjs serves and has no tag yet; both take `--dry-run`, and the two cannot be combined.
+`pnpm publish:updated` publishes every package version in `packages/` that npmjs does not list yet, new packages and updated ones alike. Three flags replace the publish, and no two combine: `--pack` builds and packs each version into `.publish/pack` with a manifest (no token); `--stage` stages those tarballs (token from `NPM_TOKEN`, a stage-only token; no install, no build); `--tags` tags what npmjs serves and has no tag yet. Each takes `--dry-run`.
 
 ### Before a run
 
@@ -95,7 +103,7 @@ What the empty config does and does not do: install and build run with npm's use
 
 Each `pnpm publish` gets a temporary npmrc that holds the token, in a folder made only for that publish and removed right after it, and runs with `--ignore-scripts`, `--ignore-pnpmfile` and a `--registry https://registry.npmjs.org/` argument. Install and build never see that folder: they get another one, which holds only the empty config. The empty config's folder is removed when the run ends, fails or is interrupted with Ctrl-C, `SIGTERM` or `SIGHUP`. Folder names are `bht-publish-<process id>-...`, and each real run removes the folders whose process is gone, never another running clone's. A run killed outright (`kill -9`, power loss) cannot clean up: a token folder stays in the temporary folder (readable only by you) until the next real run starts, so delete the `bht-publish-*` folder in your temporary directory yourself if you will not run again soon.
 
-The risk that remains on the by-hand path: a package script that install or build runs can start a process that outlives it and watches the temporary folder for the next token file. The Publish workflow avoids it for publishing: its token can only stage, so a stolen token publishes nothing, and an approval needs a maintainer's 2FA. For a by-hand run, run the command only on a checkout of `main` that you trust.
+The risk that remains on the by-hand path: a package script that install or build runs can start a process that outlives it and watches the temporary folder for the next token file. The Publish workflow keeps the token out of the job that installs and builds, and what it holds can only stage: an approval needs a maintainer's 2FA. For a by-hand run, run the command only on a checkout of `main` that you trust.
 
 ### Resuming and interruptions
 

@@ -43,7 +43,7 @@ const commandsIn = (root, stdio) => {
 /**
  * Builds a run's context.
  *
- * @param {{ batch: number, dryRun: boolean, stage?: true }} options from `parseArgs`
+ * @param {{ batch: number, dryRun: boolean, pack?: true, stage?: true, tags?: true }} options from `parseArgs`
  * @param {object} io
  * @param {string} io.root the repository root
  * @param {(line: string) => void} [io.log]

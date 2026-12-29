@@ -4,24 +4,22 @@ import {
   assertNoLinkedPackageFiles,
   assertNoProjectConfig,
 } from "./checkout-checks.mjs";
-import { describePlan, planBatches } from "./publish-batches.mjs";
 import { createTags, gitTags, tagsToCreate } from "./publish-local.mjs";
 import { publishBatches } from "./publish-loop.mjs";
-import { removeStaleSessions, withSession } from "./publish-session.mjs";
-import { describeDryRun, installAndBuild } from "./publish-steps.mjs";
+import { removeStaleSessions } from "./publish-session.mjs";
+import {
+  announce,
+  describeDryRun,
+  installAndBuild,
+  withBuildSession,
+} from "./publish-steps.mjs";
 import { survey } from "./publish-survey.mjs";
-import { restorePrepared } from "./prepare-publish.mjs";
 import { NO_TOKEN_MESSAGE, findToken, takeToken } from "./npm-token.mjs";
 import { makeContext } from "./run-context.mjs";
 import { acquireLock } from "./run-lock.mjs";
 import { currentRecord, earlierRunProblem } from "./run-record.mjs";
-import { stageBatches } from "./stage-loop.mjs";
-import {
-  describeStageDryRun,
-  describeStaged,
-  stageToken,
-} from "./stage-run.mjs";
-import { stageSurvey } from "./stage-survey.mjs";
+import { runPacking } from "./pack-run.mjs";
+import { runStaging } from "./stage-run.mjs";
 import { runTagging } from "./tag-run.mjs";
 
 /**
@@ -38,44 +36,14 @@ const checkEarlierRun = (ctx, head) => {
   if (problem !== undefined) ctx.log(`Dry run, warning: ${problem}`);
 };
 
-/** Tells the plan: how many versions, in which batches, when each starts. */
-const announce = (ctx, first) => {
-  const plan = planBatches(
-    first.ordered,
-    ctx.options.batch,
-    first.newestPublishMs,
-    ctx.now(),
-  );
-  describePlan(plan, {
-    size: ctx.options.batch,
-    versionOf: ctx.versionOf,
-    isNew: (name) => first.missing.has(name),
-    verb: ctx.options.stage ? "stage" : "publish",
-  }).forEach((line) => ctx.log(line));
-};
-
-/** Installs, builds and publishes (or, with `--stage`, stages) everything the first survey found; returns the names a staging run staged. */
+/** Installs, builds and publishes everything the first survey found. */
 const buildAndPublish = async (ctx, first, token, head, release) => {
   const found = findToken(token, ctx.registry);
   if (!found) throw new Error(NO_TOKEN_MESSAGE);
-  const loop = ctx.options.stage ? stageBatches : publishBatches;
-  return withSession(
-    {
-      tmp: ctx.tmp,
-      onClose: (reason) => {
-        try {
-          restorePrepared(ctx.root);
-        } finally {
-          // The lock stays until the final survey and the tags are done; only a signal ends the whole run here.
-          if (reason === "signal") release();
-        }
-      },
-    },
-    async (session) => {
-      installAndBuild(ctx, first.ordered, session.emptyConfig);
-      return loop(ctx, { session, token: found, head });
-    },
-  );
+  await withBuildSession(ctx, release, async (session) => {
+    installAndBuild(ctx, first.ordered, session.emptyConfig);
+    await publishBatches(ctx, { session, token: found, head });
+  });
 };
 
 /** Tags what this run (and an earlier cut-off one on this commit) published and npm now serves, then says it is done. */
@@ -95,22 +63,6 @@ const tagAndFinish = (ctx, head, first, final) => {
       ? "Done: nothing was left to publish."
       : "Done: every version is on npm.",
   );
-};
-
-/** A staging run: the plan leaves out what is staged already; then a dry run's report, or the build and the staging, and no tags. */
-const runStaging = async (ctx, token, head, release) => {
-  const found = stageToken(ctx, token);
-  const first = await stageSurvey(ctx, found);
-  announce(ctx, first);
-  if (ctx.options.dryRun) {
-    describeStageDryRun(ctx, first);
-  } else {
-    const staged =
-      first.ordered.length > 0
-        ? await buildAndPublish(ctx, first, found, head, release)
-        : new Set();
-    describeStaged(ctx, staged);
-  }
 };
 
 /** A publish: the plan, then a dry run's report or the real publish and the tags. */
@@ -133,22 +85,29 @@ const runPublishing = async (ctx, token, head, release) => {
   }
 };
 
-/** The run, with the lock held: the checks, then a publish or, with `--stage`, a staging run. */
+/** What each mode of the command runs after the checks; a run with none of them is a publish. */
+const MODES = [
+  ["tags", runTagging],
+  ["pack", runPacking],
+  ["stage", runStaging],
+];
+
+/** The run, with the lock held: the checks, then the mode's work: a publish, or `--pack`, `--stage` or `--tags`. */
 const runLocked = async (ctx, token, release) => {
   assertNoProjectConfig(ctx.root, ctx.dirs);
   assertNoLinkedPackageFiles(ctx.root, ctx.dirs);
   if (!ctx.options.dryRun) removeStaleSessions(ctx.tmp);
   assertCheckout(ctx);
   const head = ctx.capture("git", ["rev-parse", "HEAD"]);
-  if (!ctx.options.tags) checkEarlierRun(ctx, head);
-  const work = ctx.options.stage ? runStaging : runPublishing;
-  await (ctx.options.tags ? runTagging(ctx) : work(ctx, token, head, release));
+  checkEarlierRun(ctx, head);
+  const work = MODES.find(([key]) => ctx.options[key])?.[1] ?? runPublishing;
+  await work(ctx, token, head, release);
 };
 
 /**
  * Runs one publish. Throws an Error whose message is the one line to show.
  *
- * @param {{ batch: number, dryRun: boolean, stage?: true }} options from `parseArgs`
+ * @param {{ batch: number, dryRun: boolean, pack?: true, stage?: true, tags?: true }} options from `parseArgs`
  * @param {object} io see `makeContext`
  */
 export const runPublish = async (options, io) => {

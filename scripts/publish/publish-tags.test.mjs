@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
 import {
@@ -33,7 +33,11 @@ const TAGS = { batch: 9, dryRun: false, tags: true };
 
 const open = [];
 const make = async (options) => {
-  const s = await scenario({ packages: PACKAGES, published: SERVED, ...options });
+  const s = await scenario({
+    packages: PACKAGES,
+    published: SERVED,
+    ...options,
+  });
   open.push(s);
   s.lib = await importFromWorkspace(s.ws, "publish-run.mjs");
   git(s.ws.root, "tag", "-a", `${BADGE}@1.0.0`, "-m", "already tagged");
@@ -66,17 +70,47 @@ describe("the --tags argument", () => {
     const s = await make({});
     const { parseArgs } = await importFromWorkspace(s.ws, "publish-local.mjs");
     assert.equal(parseArgs(["--tags", "--dry-run"]).tags, true);
-    assert.throws(() => parseArgs(["--tags", "--stage"]), /cannot be used together/);
-    assert.throws(() => parseArgs(["--stage", "--tags"]), /cannot be used together/);
+    assert.throws(
+      () => parseArgs(["--tags", "--stage"]),
+      /cannot be used together/,
+    );
+    assert.throws(
+      () => parseArgs(["--stage", "--tags"]),
+      /cannot be used together/,
+    );
   });
 });
 
 describe("tag mode", () => {
+  it("stops on versions an earlier by-hand run on another commit published and never tagged", async () => {
+    const s = await make({});
+    const record = {
+      head: "a".repeat(40),
+      published: [CORE],
+      versions: { [CORE]: "1.0.0" },
+    };
+    mkdirSync(join(s.ws.root, ".publish"), { recursive: true });
+    writeFileSync(
+      join(s.ws.root, ".publish", "publish-record.json"),
+      JSON.stringify(record),
+    );
+    const { error } = await run(s);
+    assert.match(
+      error?.message ?? "",
+      /An earlier run on aaaaaaaaaaaa published versions it never tagged/,
+    );
+    assert.deepEqual(tagList(s), [`${BADGE}@1.0.0`]);
+  });
+
   it("tags what npm serves and has no tag yet, at HEAD, and installs, builds and asks for nothing", async () => {
     const s = await make({});
     const { lines, error } = await run(s);
     assert.equal(error, undefined);
-    assert.deepEqual(tagList(s), [`${BADGE}@1.0.0`, `${BUTTON}@1.1.0`, `${CORE}@1.0.0`]);
+    assert.deepEqual(tagList(s), [
+      `${BADGE}@1.0.0`,
+      `${BUTTON}@1.1.0`,
+      `${CORE}@1.0.0`,
+    ]);
     const head = git(s.ws.root, "rev-parse", "HEAD");
     [BUTTON, CORE].forEach((name) => {
       const tag = `${name}@${name === BUTTON ? "1.1.0" : "1.0.0"}`;
@@ -99,15 +133,24 @@ describe("tag mode", () => {
     const again = await run(s);
     assert.equal(again.error, undefined);
     assert.ok(again.lines.includes("Tags: nothing new to tag."));
-    assert.equal(readFileSync(join(s.ws.root, ".publish", "created-tags.txt"), "utf8"), "");
+    assert.equal(
+      readFileSync(join(s.ws.root, ".publish", "created-tags.txt"), "utf8"),
+      "",
+    );
   });
 
   it("stops when the registry gives no clear answer for a package, and tags nothing", async () => {
     const s = await make({ failures: { [CARD]: 503 } });
     const { error } = await run(s);
-    assert.match(error?.message ?? "", /The registry gave no clear answer for: .*atoms\.card \(503\)/);
+    assert.match(
+      error?.message ?? "",
+      /The registry gave no clear answer for: .*atoms\.card \(503\)/,
+    );
     assert.deepEqual(tagList(s), [`${BADGE}@1.0.0`]);
-    assert.equal(existsSync(join(s.ws.root, ".publish", "created-tags.txt")), false);
+    assert.equal(
+      existsSync(join(s.ws.root, ".publish", "created-tags.txt")),
+      false,
+    );
   });
 
   it("lists the tags on a dry run and creates none", async () => {
@@ -118,7 +161,10 @@ describe("tag mode", () => {
     assert.ok(lines.includes(`  ${BUTTON}@1.1.0`));
     assert.ok(lines.includes("Dry run: nothing tagged."));
     assert.deepEqual(tagList(s), [`${BADGE}@1.0.0`]);
-    assert.equal(existsSync(join(s.ws.root, ".publish", "created-tags.txt")), false);
+    assert.equal(
+      existsSync(join(s.ws.root, ".publish", "created-tags.txt")),
+      false,
+    );
     assert.deepEqual(s.stub.readCalls(), []);
   });
 });
