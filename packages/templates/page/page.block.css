@@ -1,0 +1,8 @@
+/* GENERATED from page.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__Page {
+    width: 100%;
+    min-height: 100dvh;
+  }
+}

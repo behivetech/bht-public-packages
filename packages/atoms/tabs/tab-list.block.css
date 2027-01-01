@@ -1,0 +1,8 @@
+/* GENERATED from tab-list.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__TabList {
+    display: flex;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant, #c6c6c6);
+  }
+}

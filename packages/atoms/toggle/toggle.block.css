@@ -1,0 +1,127 @@
+/* GENERATED from toggle.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__Toggle {
+    position: relative;
+    width: 2.75rem;
+    height: 1.5rem;
+    background-color: var(--md-sys-color-surface-container-highest, #e2e2e2);
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    padding: 0;
+    flex-shrink: 0;
+    color: var(--md-sys-color-on-surface-variant, #474747);
+    border: none;
+    box-shadow: inset 0 0 0 2px var(--md-sys-color-outline, #777777);
+    cursor: pointer;
+    transition:
+      background var(--md-sys-motion-duration-short-3, 150ms)
+        var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+      box-shadow var(--md-sys-motion-duration-short-3, 150ms)
+        var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .BHT__Toggle:focus-visible {
+    outline-width: 3px;
+    outline-style: solid;
+    outline-color: var(--md-sys-color-primary, #64558f);
+    outline-offset: 2px;
+  }
+
+  .BHT__Toggle:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .BHT__Toggle::before {
+    height: 100%;
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  .BHT__Toggle:hover:not(:disabled) .BHT__Toggle__thumb::after {
+    opacity: var(--md-sys-state-hover-opacity, 0.08);
+  }
+
+  .BHT__Toggle:focus-visible .BHT__Toggle__thumb::after {
+    opacity: var(--md-sys-state-focus-opacity, 0.1);
+  }
+
+  .BHT__Toggle:active:not(:disabled) .BHT__Toggle__thumb::after {
+    opacity: var(--md-sys-state-pressed-opacity, 0.1);
+  }
+
+  @media (pointer: coarse) {
+    .BHT__Toggle::before {
+      min-height: 48px;
+    }
+  }
+
+  .BHT__Toggle__thumb {
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    background-color: var(--md-sys-color-outline, #777777);
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    pointer-events: none;
+    display: block;
+    transition:
+      transform var(--md-sys-motion-duration-short-3, 150ms)
+        var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+      background var(--md-sys-motion-duration-short-3, 150ms)
+        var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .BHT__Toggle__thumb::after {
+    opacity: 0;
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background: currentColor;
+    transition: opacity var(--md-sys-motion-duration-short-2, 100ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .BHT__Toggle--checked.BHT__Toggle {
+    background-color: var(--md-sys-color-primary, #64558f);
+    box-shadow: none;
+    color: var(--md-sys-color-primary, #64558f);
+  }
+
+  .BHT__Toggle--checked .BHT__Toggle__thumb {
+    background-color: var(--md-sys-color-on-primary, #ffffff);
+    transform: translateX(1.25rem);
+  }
+
+  .BHT__Toggle--invalid.BHT__Toggle {
+    outline-width: 1px;
+    outline-style: solid;
+    outline-color: var(--md-sys-color-error, #ba1a1a);
+    outline-offset: 1px;
+    color: var(--md-sys-color-error, #ba1a1a);
+  }
+
+  .BHT__Toggle--invalid.BHT__Toggle:focus-visible {
+    outline-width: 3px;
+    outline-color: var(--md-sys-color-primary, #64558f);
+    outline-offset: 2px;
+  }
+
+  .BHT__Toggle--invalid-checked.BHT__Toggle {
+    background-color: var(--md-sys-color-error, #ba1a1a);
+  }
+
+  .BHT__Toggle--invalid-checked .BHT__Toggle__thumb {
+    background-color: var(--md-sys-color-on-error, #ffffff);
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "name": "@behivetech/forms.form-field-managed",
+  "version": "1.0.7",
+  "license": "MIT",
+  "type": "module",
+  "private": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "index.ts",
+    "form-field-managed.tsx",
+    "*.example.tsx",
+    "docs.json"
+  ],
+  "registry": {
+    "status": "stable",
+    "tags": []
+  },
+  "scripts": {
+    "build": "tsup && bht-registry-docgen",
+    "dev": "tsup --watch",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@behivetech/forms.form-field": "workspace:*",
+    "@behivetech/forms.form-provider": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  },
+  "devDependencies": {
+    "@behivetech/atoms.checkbox": "workspace:*",
+    "@behivetech/atoms.select": "workspace:*",
+    "@behivetech/atoms.text-field": "workspace:*",
+    "@behivetech/atoms.textarea": "workspace:*",
+    "@behivetech/atoms.toggle": "workspace:*",
+    "@bht-component-registry/env": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/behivetech/bht-public-packages.git",
+    "directory": "packages/forms/form-field-managed"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  }
+}

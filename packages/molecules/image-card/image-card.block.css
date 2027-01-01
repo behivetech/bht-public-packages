@@ -1,0 +1,126 @@
+/* GENERATED from image-card.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__ImageCard {
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    transition: box-shadow var(--md-sys-motion-duration-short-2, 100ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .BHT__ImageCard__content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .BHT__ImageCard__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--spacing-4, 1rem);
+    text-align: start;
+  }
+
+  .BHT__ImageCard__title {
+    margin: 0;
+    font-family: var(
+      --md-sys-typescale-title-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-title-medium-size, 1rem);
+    font-weight: var(--md-sys-typescale-title-medium-weight, 500);
+    line-height: var(--md-sys-typescale-title-medium-line-height, 1.5rem);
+    letter-spacing: var(--md-sys-typescale-title-medium-tracking, 0.0094em);
+    color: var(--md-sys-color-on-surface, #1b1b1b);
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .BHT__ImageCard__subtitle {
+    margin: var(--spacing-1, 0.25rem) 0 0;
+    font-family: var(
+      --md-sys-typescale-body-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 1.25rem);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking, 0.0179em);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+
+  .BHT__ImageCard__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-2, 0.5rem);
+    margin-top: auto;
+    padding-top: var(--spacing-3, 0.75rem);
+  }
+
+  .BHT__ImageCard__link {
+    text-decoration-line: none;
+    color: inherit;
+    outline: none;
+  }
+
+  .BHT__ImageCard__link::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .BHT__ImageCard__link::after {
+    opacity: 0;
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--md-sys-color-on-surface, #1b1b1b);
+    transition: opacity var(--md-sys-motion-duration-short-2, 100ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .BHT__ImageCard__link:hover::after {
+    opacity: var(--md-sys-state-hover-opacity, 0.08);
+  }
+
+  .BHT__ImageCard__link:focus-visible::before {
+    outline-width: 3px;
+    outline-style: solid;
+    outline-color: var(--md-sys-color-primary, #64558f);
+    outline-offset: -3px;
+  }
+
+  .BHT__ImageCard__link:focus-visible::after {
+    opacity: var(--md-sys-state-focus-opacity, 0.1);
+  }
+
+  .BHT__ImageCard__link:active::after {
+    opacity: var(--md-sys-state-pressed-opacity, 0.1);
+  }
+
+  .BHT__ImageCard--linked.BHT__ImageCard:hover {
+    box-shadow: 0 0 24px var(--brand-glow-violet, transparent);
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "name": "@behivetech/atoms.table",
+  "version": "1.1.5",
+  "license": "MIT",
+  "type": "module",
+  "private": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "react-native": {
+        "types": "./dist/native/index.d.ts",
+        "default": "./dist/index.native.js"
+      },
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./styles.css": "./dist/index.css"
+  },
+  "react-native": "./dist/index.native.js",
+  "files": [
+    "dist",
+    "README.md",
+    "index.ts",
+    "table.tsx",
+    "table.native.tsx",
+    "table.block.ts",
+    "table.block.css",
+    "table.block.web.ts",
+    "table.block.native.ts",
+    "*.example.tsx",
+    "docs.json"
+  ],
+  "registry": {
+    "status": "stable",
+    "tags": []
+  },
+  "scripts": {
+    "build": "block check && tsup && bht-registry-docgen",
+    "dev": "tsup --watch",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@behivetech/blocks.core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@behivetech/blocks.builder": "workspace:*",
+    "@behivetech/blocks.native-test": "workspace:*",
+    "@bht-component-registry/env": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "react": "catalog:web",
+    "react-dom": "catalog:web",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/behivetech/bht-public-packages.git",
+    "directory": "packages/atoms/table"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "blocks": {
+    "a11y": {
+      "surface": [
+        "background",
+        "surface"
+      ],
+      "declared": {
+        "a11y/role-missing": {
+          "BHT__Table.children.bodyRow": "a row of the body is a `tr`, which the table's own element gives the row role (and native's renderer writes it); its hover state only draws the layer over its cells"
+        }
+      }
+    }
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
+  }
+}

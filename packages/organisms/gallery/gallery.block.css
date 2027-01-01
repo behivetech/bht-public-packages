@@ -1,0 +1,43 @@
+/* GENERATED from gallery.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__Gallery {
+    color: var(--md-sys-color-on-surface, #1b1b1b);
+    --gallery-gap: var(--spacing-2, 0.5rem);
+    container-type: inline-size;
+  }
+
+  @media (min-width: 48rem) {
+    .BHT__Gallery {
+      --gallery-gap: var(--spacing-4, 1rem);
+    }
+  }
+
+  .BHT__Gallery__list {
+    padding: 0;
+    --cols: var(--gallery-cols-xs, 2);
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    grid-auto-rows: calc(
+      (100cqi - (var(--cols) - 1) * var(--gallery-gap)) / var(--cols) / 48
+    );
+    column-gap: var(--gallery-gap);
+    margin: 0 0 calc(-1 * var(--gallery-gap));
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .BHT__Gallery__list {
+      --cols: var(--gallery-cols-md, var(--gallery-cols-xs, 2));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .BHT__Gallery__list {
+      --cols: var(
+        --gallery-cols-lg,
+        var(--gallery-cols-md, var(--gallery-cols-xs, 2))
+      );
+    }
+  }
+}

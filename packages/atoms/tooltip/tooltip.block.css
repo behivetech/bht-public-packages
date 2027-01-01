@@ -1,0 +1,61 @@
+/* GENERATED from tooltip.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__Tooltip__content {
+    padding: var(--spacing-1, 0.25rem) var(--spacing-2, 0.5rem);
+    background-color: var(--md-sys-color-inverse-surface, #303030);
+    color: var(--md-sys-color-inverse-on-surface, #f1f1f1);
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    font-family: var(
+      --md-sys-typescale-body-small-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-small-size, 0.75rem);
+    font-weight: var(--md-sys-typescale-body-small-weight, 400);
+    line-height: var(--md-sys-typescale-body-small-line-height, 1rem);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking, 0.0333em);
+    max-width: 16rem;
+    z-index: var(--z-tooltip, 600);
+    user-select: none;
+  }
+
+  .BHT__Tooltip__content[data-state="delayed-open"] {
+    animation: tooltip-in var(--md-sys-motion-duration-short-3, 150ms)
+      var(--md-sys-motion-easing-standard-decelerate, cubic-bezier(0, 0, 0, 1));
+  }
+
+  .BHT__Tooltip__arrow {
+    fill: var(--md-sys-color-inverse-surface, #303030);
+  }
+
+  .BHT__Tooltip__disabled-trigger {
+    display: inline-flex;
+    position: relative;
+  }
+
+  .BHT__Tooltip__disabled-trigger:focus-visible {
+    outline-width: 3px;
+    outline-style: solid;
+    outline-color: var(--md-sys-color-primary, #64558f);
+    outline-offset: 2px;
+  }
+
+  .BHT__Tooltip__disabled-trigger::after {
+    inset: 0;
+    content: "";
+    position: absolute;
+    z-index: 1;
+  }
+
+  @keyframes tooltip-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

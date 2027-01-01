@@ -1,4 +1,63 @@
 packages:
-  - "packages/*"
-  - "packages/*/*"
-  - "packages-local/tooling/*"
+  - packages/*
+  - packages/*/*
+  - packages-local/tooling/*
+catalog:
+  expo: 58.0.26
+  expo-document-picker: 58.0.5
+  react-native: 0.88.1
+  react-native-safe-area-context: 5.11.1
+  react-native-svg: 15.16.0
+  '@react-native/jest-preset': 0.88.1
+  '@testing-library/react-native': 13.3.3
+  '@types/jest': 30.0.0
+  eslint: ^9.39.5
+  jest: 30.5.2
+  jest-expo: 58.0.15
+  react-test-renderer: 19.3.0
+  typescript: ^6.0.3
+  tsup: ^8.5.1
+  '@types/react': 19.3.3
+  '@types/react-dom': 19.3.0
+  vitest: ^4.1.10
+  qrcode: ^1.5.4
+  jsqr: ^1.4.0
+  postcss: ^8.5.33
+  tsx: ^4.23.15
+  '@types/node': ^26.6.11
+  esbuild: 0.28.1
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  '@tanstack/react-query': ^5.108.4
+  '@tiptap/extension-image': 3.35.0
+  '@tiptap/extension-link': 3.35.0
+  '@tiptap/extension-list': 3.35.0
+  '@tiptap/pm': 3.35.0
+  '@tiptap/react': 3.35.0
+  '@tiptap/starter-kit': 3.35.0
+  '@types/sanitize-html': ^2.16.2
+  sanitize-html: ^2.18.2
+  '@material/material-color-utilities': 0.4.0
+catalogs:
+  web:
+    react: 19.3.1
+    react-dom: 19.3.1
+allowBuilds:
+  '@parcel/watcher': true
+  '@prisma/engines': true
+  browser-tabs-lock: false
+  core-js: false
+  esbuild: true
+  prisma: true
+  sharp: true
+  unrs-resolver: true
+overrides:
+  next>babel-plugin-react-compiler: '-'
+  '@vitejs/plugin-react>babel-plugin-react-compiler': '-'
+  vite>terser: '-'
+  '@testing-library/react>react': 19.3.1
+  '@testing-library/react>react-dom': 19.3.1
+  magicast>@babel/parser: 7.29.14
+  magicast>@babel/types: 7.29.14
+  '@prisma/config>effect': 3.22.1
+  prisma>mysql2: 3.25.0

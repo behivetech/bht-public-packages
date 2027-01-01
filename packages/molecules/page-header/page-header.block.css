@@ -1,0 +1,65 @@
+/* GENERATED from page-header.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__PageHeader {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2, 0.5rem);
+    margin-block-end: var(--spacing-6, 1.5rem);
+    color: var(--md-sys-color-on-surface, #1b1b1b);
+  }
+
+  .BHT__PageHeader__back {
+    display: flex;
+  }
+
+  .BHT__PageHeader__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-3, 0.75rem) var(--spacing-4, 1rem);
+  }
+
+  .BHT__PageHeader__text {
+    min-width: 0;
+    flex: 1 1 16rem;
+  }
+
+  .BHT__PageHeader__title {
+    margin: 0;
+    font-family: var(
+      --md-sys-typescale-headline-small-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-headline-small-size, 1.5rem);
+    font-weight: var(--md-sys-typescale-headline-small-weight, 400);
+    line-height: var(--md-sys-typescale-headline-small-line-height, 2rem);
+    letter-spacing: var(--md-sys-typescale-headline-small-tracking, 0em);
+    overflow-wrap: anywhere;
+  }
+
+  .BHT__PageHeader__description {
+    margin: var(--spacing-1, 0.25rem) 0 0;
+    color: var(--md-sys-color-on-surface-variant, #474747);
+    font-family: var(
+      --md-sys-typescale-body-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 1.25rem);
+  }
+
+  .BHT__PageHeader__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-2, 0.5rem);
+  }
+}

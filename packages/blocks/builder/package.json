@@ -1,0 +1,92 @@
+{
+  "name": "@behivetech/blocks.builder",
+  "version": "0.5.1",
+  "license": "MIT",
+  "description": "",
+  "type": "module",
+  "private": false,
+  "bin": {
+    "block": "./bin/block.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./convert": {
+      "types": "./dist/convert.d.ts",
+      "import": "./dist/convert.js"
+    },
+    "./lint": {
+      "types": "./dist/lint.d.ts",
+      "import": "./dist/lint.js"
+    },
+    "./native-preset": {
+      "types": "./dist/native-preset.d.ts",
+      "import": "./dist/native-preset.js"
+    },
+    "./css": {
+      "types": "./block-css.d.ts"
+    },
+    "./new": {
+      "types": "./dist/new.d.ts",
+      "import": "./dist/new.js"
+    }
+  },
+  "engines": {
+    "node": "26.x"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "block-css.d.ts",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run --project unit",
+    "test:pack": "vitest run --project pack"
+  },
+  "dependencies": {
+    "@behivetech/blocks.core": "workspace:*",
+    "@behivetech/tokens": "workspace:*",
+    "postcss": "catalog:",
+    "prettier": "^3.10.1",
+    "sass": "^1.108.2",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  },
+  "devDependencies": {
+    "@behivetech/eslint-config": "workspace:*",
+    "@behivetech/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "esbuild": "catalog:",
+    "eslint": "catalog:",
+    "tsup": "catalog:",
+    "vitest": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/behivetech/bht-public-packages.git",
+    "directory": "packages/blocks/builder"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "peerDependencies": {
+    "esbuild": "*",
+    "tsup": "*"
+  },
+  "peerDependenciesMeta": {
+    "esbuild": {
+      "optional": true
+    },
+    "tsup": {
+      "optional": true
+    }
+  }
+}

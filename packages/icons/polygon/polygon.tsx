@@ -1,0 +1,9 @@
+import { createIcon } from "@behivetech/icons.base";
+
+/** The polygon icon: a stroke glyph on a 24 by 24 grid that inherits the text color. */
+export const PolygonIcon = /*#__PURE__*/ createIcon(
+  "PolygonIcon",
+  <path d="M10.83 2.38a2 2 0 0 1 2.34 0l8 5.74a2 2 0 0 1 .73 2.25l-3.04 9.26a2 2 0 0 1-1.9 1.37H7.04a2 2 0 0 1-1.9-1.37L2.1 10.37a2 2 0 0 1 .73-2.25z" />,
+);
+
+export default PolygonIcon;

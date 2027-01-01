@@ -1,0 +1,225 @@
+/* GENERATED from rich-text.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__RichText {
+    color: var(--md-sys-color-on-surface, #1b1b1b);
+    font-family: var(
+      --md-sys-typescale-body-large-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-large-size, 1rem);
+    font-weight: var(--md-sys-typescale-body-large-weight, 400);
+    line-height: var(--md-sys-typescale-body-large-line-height, 1.5rem);
+    letter-spacing: var(--md-sys-typescale-body-large-tracking, 0.0313em);
+    display: flow-root;
+    overflow-wrap: break-word;
+  }
+
+  .BHT__RichText > * {
+    margin-block: 0 var(--spacing-4, 1rem);
+  }
+
+  .BHT__RichText > :last-child {
+    margin-block-end: 0;
+  }
+
+  .BHT__RichText h2 {
+    margin-block-start: var(--spacing-8, 2rem);
+    font-family: var(
+      --md-sys-typescale-headline-small-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-headline-small-size, 1.5rem);
+    font-weight: var(--md-sys-typescale-headline-small-weight, 400);
+    line-height: var(--md-sys-typescale-headline-small-line-height, 2rem);
+    letter-spacing: var(--md-sys-typescale-headline-small-tracking, 0em);
+  }
+
+  .BHT__RichText h3 {
+    margin-block-start: var(--spacing-4, 1rem);
+    font-family: var(
+      --md-sys-typescale-title-large-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-title-large-size, 1.375rem);
+    font-weight: var(--md-sys-typescale-title-large-weight, 400);
+    line-height: var(--md-sys-typescale-title-large-line-height, 1.75rem);
+    letter-spacing: var(--md-sys-typescale-title-large-tracking, 0em);
+  }
+
+  .BHT__RichText > :first-child {
+    margin-block-start: 0;
+  }
+
+  .BHT__RichText strong {
+    font-weight: 700;
+  }
+
+  .BHT__RichText em {
+    font-style: italic;
+  }
+
+  .BHT__RichText ul {
+    padding-inline-start: var(--spacing-6, 1.5rem);
+    list-style: disc;
+  }
+
+  .BHT__RichText ol {
+    padding-inline-start: var(--spacing-6, 1.5rem);
+    list-style: decimal;
+  }
+
+  .BHT__RichText li > p {
+    margin: 0;
+  }
+
+  .BHT__RichText ul[data-type="taskList"] {
+    padding-inline-start: 0;
+    list-style: none;
+  }
+
+  .BHT__RichText ul[data-type="taskList"] > li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-3, 0.75rem);
+  }
+
+  .BHT__RichText ul[data-type="taskList"] > li > label {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    min-block-size: 1.5rem;
+  }
+
+  .BHT__RichText ul[data-type="taskList"] > li > label > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .BHT__RichText ul[data-type="taskList"] > li > label > input {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0;
+    accent-color: var(--md-sys-color-primary, #64558f);
+  }
+
+  .BHT__RichText ul[data-type="taskList"] > li > label > input:focus-visible {
+    outline: 3px solid var(--md-sys-color-primary, #64558f);
+    outline-offset: 2px;
+  }
+
+  .BHT__RichText ul[data-type="taskList"] > li > div {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .BHT__RichText ul[data-type="taskList"] > li > div > p {
+    margin: 0;
+  }
+
+  .BHT__RichText
+    ul[data-type="taskList"]
+    > li:has(> label > input:checked)
+    > div {
+    color: var(--md-sys-color-on-surface-variant, #474747);
+    text-decoration: line-through;
+  }
+
+  .BHT__RichText a {
+    color: var(--md-sys-color-secondary, #615b71);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .BHT__RichText blockquote {
+    border-inline-start: 4px solid var(--md-sys-color-tertiary, #7d5261);
+    padding-inline-start: var(--spacing-4, 1rem);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+  }
+
+  .BHT__RichText blockquote > p {
+    margin: 0;
+  }
+
+  .BHT__RichText img {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--md-sys-shape-corner-small, 8px);
+  }
+
+  @media print {
+    .BHT__RichText {
+      color-scheme: light;
+      color: CanvasText;
+      background: Canvas;
+      orphans: 3;
+      widows: 3;
+    }
+  }
+
+  @media print {
+    .BHT__RichText h2 {
+      color: CanvasText;
+      break-after: avoid;
+    }
+  }
+
+  @media print {
+    .BHT__RichText h3 {
+      color: CanvasText;
+      break-after: avoid;
+    }
+  }
+
+  @media print {
+    .BHT__RichText li {
+      break-inside: avoid;
+    }
+  }
+
+  @media print {
+    .BHT__RichText blockquote {
+      break-inside: avoid;
+      border-inline-start-color: CanvasText;
+      color: CanvasText;
+    }
+  }
+
+  @media print {
+    .BHT__RichText img {
+      break-inside: avoid;
+      max-block-size: 8cm;
+      inline-size: auto;
+      block-size: auto;
+      max-inline-size: 100%;
+    }
+  }
+
+  @media print {
+    .BHT__RichText a {
+      color: CanvasText;
+    }
+  }
+
+  @media print {
+    .BHT__RichText a::after {
+      content: " (" attr(href) ")";
+      font-size: 0.875em;
+      overflow-wrap: anywhere;
+    }
+  }
+}

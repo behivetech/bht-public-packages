@@ -1,0 +1,8 @@
+{
+  "name": "BEhive Tech",
+  "tagline": "The component library behind every BEhive product, built to the Material Design standards.",
+  "visibility": "public",
+  "classPrefix": "BHT",
+  "groupedCategories": ["icons"],
+  "tokens": "./tokens/tokens.scss"
+}

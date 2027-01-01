@@ -1,0 +1,74 @@
+/* GENERATED from file-dropzone.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__FileDropzone {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 8rem;
+    padding: var(--spacing-6, 1.5rem);
+    border: 2px dashed var(--md-sys-color-outline, #777777);
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+    font-family: var(
+      --md-sys-typescale-body-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-body-medium-weight, 400);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 1.25rem);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking, 0.0179em);
+    isolation: isolate;
+    cursor: pointer;
+    transition: border-color var(--md-sys-motion-duration-short-3, 150ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .BHT__FileDropzone:hover {
+    border-color: var(--md-sys-color-primary, #64558f);
+  }
+
+  .BHT__FileDropzone:focus-visible {
+    outline-width: 3px;
+    outline-style: solid;
+    outline-color: var(--md-sys-color-primary, #64558f);
+    outline-offset: 2px;
+  }
+
+  .BHT__FileDropzone::after {
+    opacity: 0;
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    pointer-events: none;
+    transition: opacity var(--md-sys-motion-duration-short-2, 100ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .BHT__FileDropzone:hover::after {
+    opacity: var(--md-sys-state-hover-opacity, 0.08);
+  }
+
+  .BHT__FileDropzone:focus-visible::after {
+    opacity: var(--md-sys-state-focus-opacity, 0.1);
+  }
+
+  .BHT__FileDropzone:active::after {
+    opacity: var(--md-sys-state-pressed-opacity, 0.1);
+  }
+
+  .BHT__FileDropzone--dragging.BHT__FileDropzone {
+    border-color: var(--md-sys-color-primary, #64558f);
+  }
+
+  .BHT__FileDropzone--dragging.BHT__FileDropzone::after {
+    opacity: var(--md-sys-state-dragged-opacity, 0.16);
+  }
+}

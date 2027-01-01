@@ -1,0 +1,9 @@
+{
+  "extends": "@behivetech/typescript-config/library.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

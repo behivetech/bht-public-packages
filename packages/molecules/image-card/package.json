@@ -1,0 +1,114 @@
+{
+  "name": "@behivetech/molecules.image-card",
+  "version": "1.2.2",
+  "license": "MIT",
+  "description": "",
+  "type": "module",
+  "private": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "react-native": {
+        "types": "./dist/native/index.d.ts",
+        "default": "./dist/index.native.js"
+      },
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./styles.css": "./dist/index.css"
+  },
+  "react-native": "./dist/index.native.js",
+  "files": [
+    "dist",
+    "README.md",
+    "index.ts",
+    "image-card.tsx",
+    "image-card.block.ts",
+    "image-card.block.css",
+    "image-card-media.tsx",
+    "image-card-media.block.ts",
+    "image-card-media.block.css",
+    "image-card.native.tsx",
+    "image-card-media.native.tsx",
+    "image-card.block.web.ts",
+    "image-card.block.native.ts",
+    "image-card-media.block.web.ts",
+    "image-card-media.block.native.ts",
+    "*.example.tsx",
+    "docs.json"
+  ],
+  "registry": {
+    "status": "draft",
+    "tags": []
+  },
+  "scripts": {
+    "build": "block check && tsup && bht-registry-docgen",
+    "dev": "tsup --watch",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.native.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@behivetech/atoms.card": "workspace:*",
+    "@behivetech/blocks.core": "workspace:*",
+    "@behivetech/hooks.use-image-status": "workspace:*",
+    "@behivetech/icons.base": "workspace:*",
+    "@behivetech/icons.image": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-native": "*",
+    "react-native-svg": "*"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    },
+    "react-native-svg": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@behivetech/blocks.builder": "workspace:*",
+    "@behivetech/blocks.native-test": "workspace:*",
+    "@bht-component-registry/env": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "react": "catalog:web",
+    "react-dom": "catalog:web",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/behivetech/bht-public-packages.git",
+    "directory": "packages/molecules/image-card"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "blocks": {
+    "a11y": {
+      "surface": [
+        "background",
+        "surface"
+      ],
+      "notText": [
+        "BHT__ImageCard.children.link"
+      ],
+      "declared": {
+        "a11y/role-missing": {
+          "BHT__ImageCard.children.link": "the link is the anchor of the card, which gives the link role itself (no attribute is written); its states only draw the layer and the focus ring over the card",
+          "BHT__ImageCard.variants.linked": "the card has no role of its own: when it is linked, the anchor inside it is the control, and the variant's hover state only draws the glow"
+        }
+      }
+    }
+  }
+}

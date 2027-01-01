@@ -1,0 +1,95 @@
+{
+  "name": "@behivetech/organisms.hero-banner",
+  "version": "2.0.6",
+  "license": "MIT",
+  "type": "module",
+  "private": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "react-native": {
+        "types": "./dist/native/index.d.ts",
+        "default": "./dist/index.native.js"
+      },
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./styles.css": "./dist/index.css",
+    "./package.json": "./package.json"
+  },
+  "react-native": "./dist/index.native.js",
+  "files": [
+    "dist",
+    "README.md",
+    "index.ts",
+    "hero-banner.tsx",
+    "hero-banner.native.tsx",
+    "hero-banner.block.ts",
+    "hero-banner.block.css",
+    "hero-banner.block.web.ts",
+    "hero-banner.block.native.ts",
+    "*.example.tsx",
+    "docs.json"
+  ],
+  "registry": {
+    "status": "stable",
+    "tags": []
+  },
+  "scripts": {
+    "build": "block check && tsup && bht-registry-docgen",
+    "dev": "tsup --watch",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.native.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@behivetech/atoms.link": "workspace:*",
+    "@behivetech/blocks.core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@behivetech/blocks.builder": "workspace:*",
+    "@behivetech/blocks.native-test": "workspace:*",
+    "@bht-component-registry/env": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "react": "catalog:web",
+    "react-dom": "catalog:web",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/behivetech/bht-public-packages.git",
+    "directory": "packages/organisms/hero-banner"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "blocks": {
+    "a11y": {
+      "declared": {
+        "a11y/contrast-unknown": {
+          "BHT__HeroBanner.children.headline": "drawn over the photo an editor chose, under a scrim whose opacity an app can change: no pair of tokens stands for a photo",
+          "BHT__HeroBanner.children.subtext": "drawn over the photo an editor chose, under a scrim whose opacity an app can change: no pair of tokens stands for a photo",
+          "BHT__HeroBanner.children.ctaSecondary": "drawn over the photo an editor chose, under a scrim whose opacity an app can change: no pair of tokens stands for a photo"
+        }
+      }
+    }
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
+  }
+}

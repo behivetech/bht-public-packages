@@ -1,0 +1,5 @@
+import { defineConfig } from "tsup";
+import { createComponentConfig } from "@bht-component-registry/env";
+
+// Cannot render in a server component, so it ships as a client module.
+export default defineConfig(createComponentConfig({ client: true }));

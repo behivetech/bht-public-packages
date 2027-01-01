@@ -1,0 +1,20 @@
+/* GENERATED from rich-text-editor-toolbar.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__RichTextEditorToolbar {
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-1, 0.25rem) var(--spacing-4, 1rem);
+    padding: var(--spacing-1, 0.25rem) var(--spacing-2, 0.5rem);
+    background-color: var(--md-sys-color-surface, #f9f9f9);
+    position: sticky;
+    inset-block-start: 0;
+    border-block-end: 1px solid var(--md-sys-color-outline-variant, #c6c6c6);
+  }
+
+  .BHT__RichTextEditorToolbar__group {
+    display: flex;
+    gap: var(--spacing-1, 0.25rem);
+  }
+}

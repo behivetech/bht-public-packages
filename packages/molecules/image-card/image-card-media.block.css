@@ -1,0 +1,39 @@
+/* GENERATED from image-card-media.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__ImageCardMedia {
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    width: 100%;
+    background-color: var(--md-sys-color-surface-container-highest, #e2e2e2);
+  }
+
+  .BHT__ImageCardMedia__image {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  .BHT__ImageCardMedia__fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--md-sys-color-on-surface-variant, #474747);
+  }
+
+  .BHT__ImageCardMedia--aspect-4-5.BHT__ImageCardMedia {
+    aspect-ratio: 4/5;
+  }
+
+  .BHT__ImageCardMedia--aspect-1-1.BHT__ImageCardMedia {
+    aspect-ratio: 1/1;
+  }
+
+  .BHT__ImageCardMedia--aspect-3-2.BHT__ImageCardMedia {
+    aspect-ratio: 3/2;
+  }
+}

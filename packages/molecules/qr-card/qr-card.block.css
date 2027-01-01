@@ -1,0 +1,213 @@
+/* GENERATED from qr-card.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__QrCard {
+    width: 100%;
+    max-width: 24rem;
+    display: grid;
+    grid-template-rows: 1fr;
+    aspect-ratio: 2/3;
+    break-inside: avoid;
+  }
+
+  @media print {
+    .BHT__QrCard {
+      box-shadow: none;
+      color-scheme: light;
+      --card-background: Canvas;
+      --card-border: 1px solid color-mix(in srgb, CanvasText 25%, Canvas);
+      --card-radius: 0;
+      width: 4in;
+      max-width: none;
+      height: 6in;
+      aspect-ratio: auto;
+      color: CanvasText;
+    }
+  }
+
+  .BHT__QrCard__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3, 0.75rem);
+    text-align: center;
+    min-height: 100%;
+  }
+
+  .BHT__QrCard__top {
+    margin: 0;
+    font-family: var(
+      --md-sys-typescale-label-large-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-label-large-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    line-height: var(--md-sys-typescale-label-large-line-height, 1.25rem);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking, 0.0071em);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow: hidden;
+  }
+
+  @media print {
+    .BHT__QrCard__top {
+      color: CanvasText;
+    }
+  }
+
+  .BHT__QrCard__title {
+    margin: 0;
+    font-family: var(
+      --md-sys-typescale-headline-small-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-headline-small-size, 1.5rem);
+    font-weight: var(--md-sys-typescale-headline-small-weight, 400);
+    line-height: var(--md-sys-typescale-headline-small-line-height, 2rem);
+    letter-spacing: var(--md-sys-typescale-headline-small-tracking, 0em);
+    color: var(--md-sys-color-on-surface, #1b1b1b);
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  @media print {
+    .BHT__QrCard__title {
+      color: CanvasText;
+    }
+  }
+
+  .BHT__QrCard__description {
+    margin: 0;
+    font-family: var(
+      --md-sys-typescale-body-large-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-large-size, 1rem);
+    line-height: var(--md-sys-typescale-body-large-line-height, 1.5rem);
+    letter-spacing: var(--md-sys-typescale-body-large-tracking, 0.0313em);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+
+  @media print {
+    .BHT__QrCard__description {
+      color: CanvasText;
+    }
+  }
+
+  .BHT__QrCard__code {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-3, 0.75rem);
+  }
+
+  .BHT__QrCard__qr {
+    max-width: 100%;
+    min-width: 6rem;
+  }
+
+  .BHT__QrCard__url {
+    margin: 0;
+    font-family: var(
+      --md-sys-typescale-title-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-title-medium-size, 1rem);
+    font-weight: var(--md-sys-typescale-title-medium-weight, 500);
+    line-height: var(--md-sys-typescale-title-medium-line-height, 1.5rem);
+    letter-spacing: var(--md-sys-typescale-title-medium-tracking, 0.0094em);
+    color: var(--md-sys-color-on-surface, #1b1b1b);
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  @media print {
+    .BHT__QrCard__url {
+      color: CanvasText;
+    }
+  }
+
+  .BHT__QrCard__footer {
+    padding-top: var(--spacing-3, 0.75rem);
+    border-top: 1px solid var(--md-sys-color-outline-variant, #c6c6c6);
+    font-family: var(
+      --md-sys-typescale-body-small-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-small-size, 0.75rem);
+    line-height: var(--md-sys-typescale-body-small-line-height, 1rem);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking, 0.0333em);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+  }
+
+  @media print {
+    .BHT__QrCard__footer {
+      color: CanvasText;
+      border-top-color: color-mix(in srgb, CanvasText 25%, Canvas);
+    }
+  }
+
+  @media print {
+    .BHT__QrCard--compact.BHT__QrCard {
+      width: 3.5in;
+      height: 5.25in;
+    }
+  }
+
+  .BHT__QrCard--compact .BHT__QrCard__content {
+    gap: var(--spacing-2, 0.5rem);
+  }
+
+  .BHT__QrCard--compact .BHT__QrCard__title {
+    font-size: var(--md-sys-typescale-title-large-size, 1.375rem);
+    font-weight: var(--md-sys-typescale-title-large-weight, 400);
+    line-height: var(--md-sys-typescale-title-large-line-height, 1.75rem);
+    letter-spacing: var(--md-sys-typescale-title-large-tracking, 0em);
+  }
+
+  .BHT__QrCard--compact .BHT__QrCard__description {
+    font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 1.25rem);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking, 0.0179em);
+  }
+
+  .BHT__QrCard--compact .BHT__QrCard__url {
+    font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 1.25rem);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking, 0.0179em);
+  }
+}

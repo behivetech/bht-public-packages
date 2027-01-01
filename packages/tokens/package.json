@@ -1,0 +1,57 @@
+{
+  "name": "@behivetech/tokens",
+  "version": "1.4.0",
+  "license": "MIT",
+  "type": "module",
+  "private": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./wcag": {
+      "types": "./scripts/wcag.d.mts",
+      "default": "./scripts/wcag.mjs"
+    },
+    "./tokens.scss": "./tokens.scss",
+    "./tokens.css": "./tokens.css",
+    "./breakpoints.scss": "./breakpoints.scss"
+  },
+  "files": [
+    "dist",
+    "scripts/wcag.mjs",
+    "scripts/wcag.d.mts",
+    "tokens.scss",
+    "tokens.css",
+    "breakpoints.scss"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "tokens": "tsx scripts/generateTokens.mjs",
+    "test": "node --import tsx --test \"scripts/*.test.mjs\"",
+    "test:cascade": "node --test scripts/browser/cascade.test.mjs",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@behivetech/eslint-config": "workspace:*",
+    "@behivetech/typescript-config": "workspace:*",
+    "@material/material-color-utilities": "catalog:",
+    "eslint": "catalog:",
+    "prettier": "^3.10.1",
+    "tsup": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/behivetech/bht-public-packages.git",
+    "directory": "packages/tokens"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  }
+}

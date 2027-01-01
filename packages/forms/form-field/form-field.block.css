@@ -1,0 +1,73 @@
+/* GENERATED from form-field.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__FormField {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1, 0.25rem);
+  }
+
+  .BHT__FormField:focus-within:not(.BHT__FormField--error)
+    .BHT__FormField__label {
+    color: var(--md-sys-color-primary, #64558f);
+  }
+
+  .BHT__FormField__label {
+    flex-shrink: 1;
+    font-family: var(
+      --md-sys-typescale-body-small-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-small-size, 0.75rem);
+    font-weight: var(--md-sys-typescale-body-small-weight, 400);
+    line-height: var(--md-sys-typescale-body-small-line-height, 1rem);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking, 0.0333em);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1, 0.25rem);
+    transition: color var(--md-sys-motion-duration-short-3, 150ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .BHT__FormField__required {
+    color: var(--md-sys-color-error, #ba1a1a);
+  }
+
+  .BHT__FormField__hint {
+    font-family: var(
+      --md-sys-typescale-body-small-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-small-size, 0.75rem);
+    font-weight: var(--md-sys-typescale-body-small-weight, 400);
+    line-height: var(--md-sys-typescale-body-small-line-height, 1rem);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking, 0.0333em);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+  }
+
+  .BHT__FormField__error {
+    font-family: var(
+      --md-sys-typescale-body-small-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-small-size, 0.75rem);
+    font-weight: var(--md-sys-typescale-body-small-weight, 400);
+    line-height: var(--md-sys-typescale-body-small-line-height, 1rem);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking, 0.0333em);
+    color: var(--md-sys-color-error, #ba1a1a);
+  }
+
+  .BHT__FormField--error .BHT__FormField__label {
+    color: var(--md-sys-color-error, #ba1a1a);
+  }
+}

@@ -1,0 +1,173 @@
+// GENERATED from rich-text.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`.
+import { createNativeBlock as __bhtCreateNativeBlock } from "@behivetech/blocks.core/native";
+import { StyleSheet as __bhtStyleSheet } from "react-native";
+import type { richText as __bht0_source } from "./rich-text.block";
+
+// Entries that read no color token are one object in both schemes.
+const __bht0_shared = __bhtStyleSheet.create({
+  __heading2: {
+    marginTop: 16,
+    fontFamily: "Inter",
+    fontSize: 24,
+    fontWeight: "400",
+    lineHeight: 32,
+    letterSpacing: 0,
+  },
+  __heading3: {
+    fontFamily: "Inter",
+    fontSize: 22,
+    fontWeight: "400",
+    lineHeight: 28,
+    letterSpacing: 0,
+  },
+  __strong: { fontWeight: "700" },
+  __em: { fontStyle: "italic" },
+  __list: { rowGap: 8, columnGap: 8 },
+  __item: { flexDirection: "row", rowGap: 8, columnGap: 8 },
+  __marker: { minWidth: 24 },
+  __itemBody: { flex: 1, rowGap: 8, columnGap: 8 },
+  __image: {
+    width: "100%",
+    aspectRatio: 1.5,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+    borderBottomRightRadius: 8,
+    borderBottomLeftRadius: 8,
+  },
+  "--ratio_1_1__image": { aspectRatio: 1 },
+  "--ratio_4_3__image": { aspectRatio: 1.3333333333333333 },
+  "--ratio_16_9__image": { aspectRatio: 1.7777777777777777 },
+  "--ratio_3_4__image": { aspectRatio: 0.75 },
+  "--ratio_2_3__image": { aspectRatio: 0.6666666666666666 },
+  "--ratio_9_16__image": { aspectRatio: 0.5625 },
+});
+const __bht0_light = __bhtStyleSheet.create({
+  root: {
+    color: "#1b1b1b",
+    fontFamily: "Inter",
+    fontSize: 16,
+    fontWeight: "400",
+    lineHeight: 24,
+    letterSpacing: 0.5008,
+    rowGap: 16,
+    columnGap: 16,
+  },
+  "root~text": {
+    color: "#1b1b1b",
+    fontFamily: "Inter",
+    fontSize: 16,
+    fontWeight: "400",
+    lineHeight: 24,
+    letterSpacing: 0.5008,
+  },
+  __paragraphQuote: { color: "#474747" },
+  __paragraphDone: { color: "#474747", textDecorationLine: "line-through" },
+  __link: { color: "#615b71", textDecorationLine: "underline" },
+  __quote: {
+    rowGap: 8,
+    columnGap: 8,
+    borderLeftWidth: 4,
+    borderLeftColor: "#7d5261",
+    paddingLeft: 16,
+  },
+});
+const __bht0_dark = __bhtStyleSheet.create({
+  root: {
+    color: "#e2e2e2",
+    fontFamily: "Inter",
+    fontSize: 16,
+    fontWeight: "400",
+    lineHeight: 24,
+    letterSpacing: 0.5008,
+    rowGap: 16,
+    columnGap: 16,
+  },
+  "root~text": {
+    color: "#e2e2e2",
+    fontFamily: "Inter",
+    fontSize: 16,
+    fontWeight: "400",
+    lineHeight: 24,
+    letterSpacing: 0.5008,
+  },
+  __paragraphQuote: { color: "#c6c6c6" },
+  __paragraphDone: { color: "#c6c6c6", textDecorationLine: "line-through" },
+  __link: { color: "#cbc3dc", textDecorationLine: "underline" },
+  __quote: {
+    rowGap: 8,
+    columnGap: 8,
+    borderLeftWidth: 4,
+    borderLeftColor: "#efb8c9",
+    paddingLeft: 16,
+  },
+});
+export const richText: typeof __bht0_source = __bhtCreateNativeBlock<
+  typeof __bht0_source
+>("BHT__RichText", {
+  structure: {
+    children: {
+      heading2: {},
+      heading3: {},
+      paragraph: {},
+      paragraphQuote: {},
+      paragraphDone: {},
+      strong: {},
+      em: {},
+      link: {},
+      list: {},
+      item: {},
+      marker: {},
+      itemBody: {},
+      quote: {},
+      image: {},
+    },
+    variants: {
+      ratio_1_1: { children: { image: {} } },
+      ratio_4_3: { children: { image: {} } },
+      ratio_16_9: { children: { image: {} } },
+      ratio_3_4: { children: { image: {} } },
+      ratio_2_3: { children: { image: {} } },
+      ratio_9_16: { children: { image: {} } },
+    },
+  },
+  sheets: {
+    light: { ...__bht0_shared, ...__bht0_light },
+    dark: { ...__bht0_shared, ...__bht0_dark },
+  },
+  plan: {
+    root: [{ key: "root" }],
+    children: {
+      heading2: [{ key: "root~text" }, { key: "__heading2" }],
+      heading3: [{ key: "root~text" }, { key: "__heading3" }],
+      paragraph: [{ key: "root~text" }],
+      paragraphQuote: [{ key: "root~text" }, { key: "__paragraphQuote" }],
+      paragraphDone: [{ key: "root~text" }, { key: "__paragraphDone" }],
+      strong: [{ key: "root~text" }, { key: "__strong" }],
+      em: [{ key: "root~text" }, { key: "__em" }],
+      link: [{ key: "root~text" }, { key: "__link" }],
+      list: [{ key: "root~text" }, { key: "__list" }],
+      item: [{ key: "root~text" }, { key: "__item" }],
+      marker: [{ key: "root~text" }, { key: "__marker" }],
+      itemBody: [{ key: "root~text" }, { key: "__itemBody" }],
+      quote: [{ key: "root~text" }, { key: "__quote" }],
+      image: [
+        { key: "root~text" },
+        { key: "__image" },
+        { key: "--ratio_1_1__image", when: { variant: "ratio_1_1" } },
+        { key: "--ratio_4_3__image", when: { variant: "ratio_4_3" } },
+        { key: "--ratio_16_9__image", when: { variant: "ratio_16_9" } },
+        { key: "--ratio_3_4__image", when: { variant: "ratio_3_4" } },
+        { key: "--ratio_2_3__image", when: { variant: "ratio_2_3" } },
+        { key: "--ratio_9_16__image", when: { variant: "ratio_9_16" } },
+      ],
+    },
+  },
+  tokens: {
+    root: { color: "md-sys-color-on-surface" },
+    "root~text": { color: "md-sys-color-on-surface" },
+    __paragraphQuote: { color: "md-sys-color-on-surface-variant" },
+    __paragraphDone: { color: "md-sys-color-on-surface-variant" },
+    __link: { color: "md-sys-color-secondary" },
+    __quote: { borderLeftColor: "md-sys-color-tertiary" },
+  },
+});

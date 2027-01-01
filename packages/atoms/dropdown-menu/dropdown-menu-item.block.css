@@ -1,0 +1,88 @@
+/* GENERATED from dropdown-menu-item.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__DropdownMenuItem {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 1.5rem;
+    min-width: 1.5rem;
+    padding: var(--spacing-2, 0.5rem) var(--spacing-3, 0.75rem);
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    font-family: var(
+      --md-sys-typescale-label-large-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-label-large-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    line-height: var(--md-sys-typescale-label-large-line-height, 1.25rem);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking, 0.0071em);
+    color: var(--md-sys-color-on-surface, #1b1b1b);
+    isolation: isolate;
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+  }
+
+  .BHT__DropdownMenuItem:focus-visible {
+    outline-width: 3px;
+    outline-style: solid;
+    outline-color: var(--md-sys-color-primary, #64558f);
+    outline-offset: -3px;
+  }
+
+  .BHT__DropdownMenuItem::after {
+    opacity: 0;
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    pointer-events: none;
+    transition: opacity var(--md-sys-motion-duration-short-2, 100ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .BHT__DropdownMenuItem:active::after {
+    opacity: var(--md-sys-state-pressed-opacity, 0.1);
+  }
+
+  .BHT__DropdownMenuItem__icon {
+    display: inline-flex;
+    margin-inline-end: var(--spacing-3, 0.75rem);
+    flex: none;
+  }
+
+  .BHT__DropdownMenuItem__label {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .BHT__DropdownMenuItem__check {
+    margin-inline-start: var(--spacing-3, 0.75rem);
+    color: var(--md-sys-color-primary, #64558f);
+    flex: none;
+  }
+
+  .BHT__DropdownMenuItem--highlighted.BHT__DropdownMenuItem::after {
+    opacity: var(--md-sys-state-hover-opacity, 0.08);
+  }
+
+  .BHT__DropdownMenuItem--highlighted.BHT__DropdownMenuItem:active::after {
+    opacity: var(--md-sys-state-pressed-opacity, 0.1);
+  }
+
+  .BHT__DropdownMenuItem--checked.BHT__DropdownMenuItem {
+    background-color: var(--md-sys-color-secondary-container, #e8def8);
+    color: var(--md-sys-color-on-secondary-container, #494458);
+  }
+
+  .BHT__DropdownMenuItem--disabled.BHT__DropdownMenuItem {
+    opacity: 0.4;
+    pointer-events: none;
+    cursor: not-allowed;
+  }
+}

@@ -1,0 +1,151 @@
+/* GENERATED from card-fixture.block.ts by the web builder (#565). Expected output, as for button.block.css. */
+
+.BHT__FixtureCard {
+  background-color: var(--md-sys-color-surface, #f9f9f9);
+  color: var(--md-sys-color-on-surface, #1b1b1b);
+  border: 1px solid var(--md-sys-color-outline-variant, #c6c6c6);
+  border-radius: var(--md-sys-shape-corner-medium, 12px);
+  min-width: 0;
+}
+
+.BHT__FixtureCard:not(:first-child) {
+  margin-block-start: var(--spacing-4, 1rem);
+}
+
+.BHT__FixtureCard__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4, 1rem);
+  padding: var(--spacing-4, 1rem) var(--spacing-6, 1.5rem);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant, #c6c6c6);
+}
+
+.BHT__FixtureCard__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2, 0.5rem);
+  min-width: 0;
+}
+
+.BHT__FixtureCard__icon {
+  display: inline-flex;
+  line-height: 1;
+}
+
+.BHT__FixtureCard__title {
+  margin: 0;
+  font-family: var(
+    --md-sys-typescale-title-medium-font,
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif
+  );
+  font-size: var(--md-sys-typescale-title-medium-size, 1rem);
+  font-weight: var(--md-sys-typescale-title-medium-weight, 500);
+  line-height: var(--md-sys-typescale-title-medium-line-height, 1.5rem);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking, 0.0094em);
+  color: var(--md-sys-color-on-surface, #1b1b1b);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.BHT__FixtureCard__action {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2, 0.5rem);
+  flex-shrink: 0;
+}
+
+.BHT__FixtureCard__action:not(:first-child) {
+  margin-inline-start: var(--spacing-2, 0.5rem);
+}
+
+.BHT__FixtureCard__body-padding {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background-color: transparent;
+  border-width: 0;
+  display: block;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  overflow-wrap: anywhere;
+}
+
+.BHT__FixtureCard--interactive.BHT__FixtureCard {
+  overflow: hidden;
+}
+
+.BHT__FixtureCard--interactive .BHT__FixtureCard__body-padding {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-2, 0.5rem);
+  text-align: center;
+  isolation: isolate;
+  cursor: pointer;
+}
+
+.BHT__FixtureCard--interactive .BHT__FixtureCard__body-padding:focus-visible {
+  outline-width: 3px;
+  outline-style: solid;
+  outline-color: var(--md-sys-color-secondary, #615b71);
+  outline-offset: -3px;
+}
+
+.BHT__FixtureCard--interactive .BHT__FixtureCard__body-padding::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-duration-short-2, 100ms)
+    var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.BHT__FixtureCard--interactive .BHT__FixtureCard__body-padding:hover::after {
+  opacity: var(--md-sys-state-hover-opacity, 0.08);
+}
+
+.BHT__FixtureCard--interactive
+  .BHT__FixtureCard__body-padding:focus-visible::after {
+  opacity: var(--md-sys-state-focus-opacity, 0.1);
+}
+
+.BHT__FixtureCard--interactive .BHT__FixtureCard__body-padding:active::after {
+  opacity: var(--md-sys-state-pressed-opacity, 0.1);
+}
+
+.BHT__FixtureCard--scrollable-body.BHT__FixtureCard {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.BHT__FixtureCard--scrollable-body .BHT__FixtureCard__body-padding {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.BHT__FixtureCard--padding-none .BHT__FixtureCard__body-padding {
+  padding: 0;
+}
+
+.BHT__FixtureCard--padding-sm .BHT__FixtureCard__body-padding {
+  padding: var(--spacing-3, 0.75rem);
+}
+
+.BHT__FixtureCard--padding-md .BHT__FixtureCard__body-padding {
+  padding: var(--spacing-5, 1.25rem);
+}
+
+.BHT__FixtureCard--padding-lg .BHT__FixtureCard__body-padding {
+  padding: var(--spacing-8, 2rem);
+}

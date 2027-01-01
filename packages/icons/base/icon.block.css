@@ -1,0 +1,28 @@
+/* GENERATED from icon.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__Icon {
+    flex-shrink: 0;
+    display: inline-block;
+  }
+
+  .BHT__Icon--sm.BHT__Icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .BHT__Icon--md.BHT__Icon {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .BHT__Icon--lg.BHT__Icon {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .BHT__Icon--xl.BHT__Icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}

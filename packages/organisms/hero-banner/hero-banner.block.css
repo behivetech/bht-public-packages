@@ -1,0 +1,176 @@
+/* GENERATED from hero-banner.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__HeroBanner {
+    position: relative;
+    min-height: 30rem;
+    display: flex;
+    align-items: center;
+    padding: var(--spacing-16, 4rem) var(--spacing-8, 2rem);
+    background-color: var(--md-sys-color-scrim, #000000);
+    --hero-banner-on-image: var(--md-sys-color-on-scrim, #ffffff);
+    background-image: var(--hero-banner-image);
+    background-size: cover;
+    background-position: center;
+  }
+
+  .BHT__HeroBanner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--md-sys-color-scrim, #000000);
+    opacity: var(--hero-banner-scrim-opacity, 0.4);
+  }
+
+  @media (max-width: 40rem) {
+    .BHT__HeroBanner {
+      background-image: var(
+        --hero-banner-image-phone,
+        var(--hero-banner-image)
+      );
+    }
+  }
+
+  .BHT__HeroBanner__content {
+    position: relative;
+    z-index: 1;
+    max-width: 45rem;
+    width: 100%;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .BHT__HeroBanner__headline {
+    font-family: var(
+      --md-sys-typescale-display-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-display-medium-size, 2.8125rem);
+    font-weight: var(--md-sys-typescale-display-medium-weight, 400);
+    line-height: var(--md-sys-typescale-display-medium-line-height, 3.25rem);
+    letter-spacing: var(--md-sys-typescale-display-medium-tracking, 0em);
+    margin: 0 0 var(--spacing-4, 1rem);
+    color: var(--hero-banner-on-image);
+  }
+
+  .BHT__HeroBanner__subtext {
+    font-family: var(
+      --md-sys-typescale-title-large-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-title-large-size, 1.375rem);
+    font-weight: var(--md-sys-typescale-title-large-weight, 400);
+    line-height: var(--md-sys-typescale-title-large-line-height, 1.75rem);
+    letter-spacing: var(--md-sys-typescale-title-large-tracking, 0em);
+    margin: 0 0 var(--spacing-6, 1.5rem);
+    color: color-mix(in srgb, var(--hero-banner-on-image) 85%, transparent);
+  }
+
+  .BHT__HeroBanner__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-3, 0.75rem);
+    justify-content: center;
+  }
+
+  .BHT__HeroBanner__cta {
+    position: relative;
+    padding: var(--spacing-3, 0.75rem) var(--spacing-8, 2rem);
+    background-color: var(--md-sys-color-primary, #64558f);
+    color: var(--md-sys-color-on-primary, #ffffff);
+    font-family: var(
+      --md-sys-typescale-label-large-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-title-medium-size, 1rem);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    line-height: var(--md-sys-typescale-title-medium-line-height, 1.5rem);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking, 0.0071em);
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    text-decoration-line: none;
+    isolation: isolate;
+    display: inline-block;
+  }
+
+  .BHT__HeroBanner__cta:focus-visible {
+    outline-width: 3px;
+    outline-style: solid;
+    outline-color: var(--md-sys-color-primary, #64558f);
+    outline-offset: 2px;
+  }
+
+  .BHT__HeroBanner__cta::before {
+    height: 100%;
+    min-height: 48px;
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  .BHT__HeroBanner__cta::after {
+    opacity: 0;
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    pointer-events: none;
+    transition: opacity var(--md-sys-motion-duration-short-2, 100ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .BHT__HeroBanner__cta:hover::after {
+    opacity: var(--md-sys-state-hover-opacity, 0.08);
+  }
+
+  .BHT__HeroBanner__cta:focus-visible::after {
+    opacity: var(--md-sys-state-focus-opacity, 0.1);
+  }
+
+  .BHT__HeroBanner__cta:active::after {
+    opacity: var(--md-sys-state-pressed-opacity, 0.1);
+  }
+
+  .BHT__HeroBanner__cta-secondary {
+    background-color: transparent;
+    color: var(--hero-banner-on-image);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--hero-banner-on-image) 70%, transparent);
+  }
+
+  @media (max-width: 40rem) {
+    .BHT__HeroBanner--phone-bottom.BHT__HeroBanner {
+      align-items: flex-end;
+    }
+  }
+
+  .BHT__HeroBanner--align-left .BHT__HeroBanner__content {
+    text-align: left;
+    margin-left: 0;
+  }
+
+  .BHT__HeroBanner--align-left .BHT__HeroBanner__ctas {
+    justify-content: flex-start;
+  }
+
+  .BHT__HeroBanner--align-right .BHT__HeroBanner__content {
+    text-align: right;
+    margin-right: 0;
+  }
+
+  .BHT__HeroBanner--align-right .BHT__HeroBanner__ctas {
+    justify-content: flex-end;
+  }
+}

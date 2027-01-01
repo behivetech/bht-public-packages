@@ -1,0 +1,32 @@
+{
+  "name": "@behivetech/blocks.native-test",
+  "version": "0.0.6",
+  "private": true,
+  "description": "One jest-expo project that runs every registry component's native spec (packages/<category>/**/*.native.spec.tsx), so a component package carries no React Native test dependencies of its own.",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@behivetech/blocks.core": "workspace:*",
+    "expo": "catalog:",
+    "expo-document-picker": "catalog:",
+    "react-native": "catalog:",
+    "react-native-safe-area-context": "catalog:",
+    "react-native-svg": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "19.3.0"
+  },
+  "devDependencies": {
+    "@behivetech/eslint-config": "workspace:*",
+    "@react-native/jest-preset": "catalog:",
+    "@testing-library/react-native": "catalog:",
+    "@types/jest": "catalog:",
+    "eslint": "catalog:",
+    "jest": "catalog:",
+    "jest-expo": "catalog:",
+    "react-test-renderer": "catalog:"
+  }
+}

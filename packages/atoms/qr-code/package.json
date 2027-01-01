@@ -1,0 +1,108 @@
+{
+  "name": "@behivetech/atoms.qr-code",
+  "version": "1.2.3",
+  "license": "MIT",
+  "description": "",
+  "type": "module",
+  "private": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "react-native": {
+        "types": "./dist/native/index.d.ts",
+        "default": "./dist/index.native.js"
+      },
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./styles.css": "./dist/index.css"
+  },
+  "react-native": "./dist/index.native.js",
+  "files": [
+    "dist",
+    "README.md",
+    "index.ts",
+    "qr-code.tsx",
+    "qr-code.native.tsx",
+    "qr-code.block.ts",
+    "qr-code.block.css",
+    "qr-code.block.web.ts",
+    "qr-code.block.native.ts",
+    "qr-layout.ts",
+    "qr-path.ts",
+    "*.example.tsx",
+    "docs.json"
+  ],
+  "registry": {
+    "status": "draft",
+    "tags": []
+  },
+  "scripts": {
+    "build": "block check && tsup && bht-registry-docgen",
+    "dev": "tsup --watch",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@behivetech/blocks.core": "workspace:*",
+    "qrcode": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-native": "*",
+    "react-native-svg": "*"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    },
+    "react-native-svg": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@behivetech/blocks.builder": "workspace:*",
+    "@behivetech/blocks.native-test": "workspace:*",
+    "@bht-component-registry/env": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "jsqr": "catalog:",
+    "react": "catalog:web",
+    "react-dom": "catalog:web",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/behivetech/bht-public-packages.git",
+    "directory": "packages/atoms/qr-code"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "blocks": {
+    "native": true,
+    "a11y": {
+      "surface": [
+        "background",
+        "surface"
+      ],
+      "graphic": [
+        "BHT__QrCode.children.error"
+      ],
+      "declared": {
+        "a11y/native-unsupported": {
+          "BHT__QrCode.variants.invalid.a11y.invalid": "a code that cannot be drawn is still an image named by its label: the dashed outline tells the eye, and there is no field state for a screen reader to act on"
+        }
+      }
+    }
+  }
+}

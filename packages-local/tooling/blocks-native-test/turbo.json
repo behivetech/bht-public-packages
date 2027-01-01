@@ -1,0 +1,27 @@
+{
+  "$schema": "https://v2-11-10.turborepo.dev/schema.json",
+  // The native specs of every registry component run here, in one jest-expo project, so a generated
+  // package carries no React Native test dependencies of its own. `test` needs the block runtime
+  // built (`^build`, from the root); its inputs are this folder plus the native files it reads, and
+  // nothing else, so a web-only component edit does not select it. Every plain `.ts` file of the registry is an input,
+  // because a native renderer imports helpers of its own (`price/format-price.ts`, `avatar/get-initials.ts`) and a
+  // change to one must run its spec (a web spec or a tsup config is left out). The selection stays conservative but not total: a renderer imported from
+  // another registry package does not select this task by itself. The categories are COMPONENT_CATEGORIES
+  // (scripts/lib/layout.mjs, which jest.config.mjs imports); scripts/lib/layout.test.mjs keeps this list equal.
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/{atoms,forms,hooks,icons,molecules,organisms,templates,utils}/**/*.native.spec.tsx",
+        "$TURBO_ROOT$/packages/{atoms,forms,hooks,icons,molecules,organisms,templates,utils}/**/*.native.tsx",
+        "$TURBO_ROOT$/packages/{atoms,forms,hooks,icons,molecules,organisms,templates,utils}/**/*.ts",
+        "!$TURBO_ROOT$/packages/**/node_modules/**",
+        "!$TURBO_ROOT$/packages/{atoms,forms,hooks,icons,molecules,organisms,templates,utils}/**/*.spec.ts",
+        "!$TURBO_ROOT$/packages/{atoms,forms,hooks,icons,molecules,organisms,templates,utils}/**/tsup.config.ts",
+        "$TURBO_ROOT$/packages/{atoms,forms,hooks,icons,molecules,organisms,templates,utils}/**/*.native.spec.ts",
+        "$TURBO_ROOT$/scripts/lib/layout.mjs"
+      ]
+    }
+  }
+}

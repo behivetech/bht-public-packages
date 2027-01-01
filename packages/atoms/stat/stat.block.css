@@ -1,0 +1,76 @@
+/* GENERATED from stat.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__Stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2, 0.5rem);
+  }
+
+  .BHT__Stat__label {
+    font-family: var(
+      --md-sys-typescale-label-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-label-medium-size, 0.75rem);
+    font-weight: var(--md-sys-typescale-label-medium-weight, 500);
+    line-height: var(--md-sys-typescale-label-medium-line-height, 1rem);
+    letter-spacing: var(--md-sys-typescale-label-medium-tracking, 0.0417em);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+    text-transform: uppercase;
+  }
+
+  .BHT__Stat__value-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-1, 0.25rem);
+  }
+
+  .BHT__Stat__value {
+    font-family: var(
+      --md-sys-typescale-headline-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-headline-medium-size, 1.75rem);
+    font-weight: var(--md-sys-typescale-headline-medium-weight, 400);
+    line-height: var(--md-sys-typescale-headline-medium-line-height, 2.25rem);
+    letter-spacing: var(--md-sys-typescale-headline-medium-tracking, 0em);
+    color: var(--md-sys-color-on-surface, #1b1b1b);
+  }
+
+  .BHT__Stat__prefix {
+    font-family: var(
+      --md-sys-typescale-title-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-title-medium-size, 1rem);
+    font-weight: var(--md-sys-typescale-title-medium-weight, 500);
+    line-height: var(--md-sys-typescale-title-medium-line-height, 1.5rem);
+    letter-spacing: var(--md-sys-typescale-title-medium-tracking, 0.0094em);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+  }
+
+  .BHT__Stat__suffix {
+    font-family: var(
+      --md-sys-typescale-title-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-title-medium-size, 1rem);
+    font-weight: var(--md-sys-typescale-title-medium-weight, 500);
+    line-height: var(--md-sys-typescale-title-medium-line-height, 1.5rem);
+    letter-spacing: var(--md-sys-typescale-title-medium-tracking, 0.0094em);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+  }
+}

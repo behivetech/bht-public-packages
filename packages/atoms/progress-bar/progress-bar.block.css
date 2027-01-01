@@ -1,0 +1,52 @@
+/* GENERATED from progress-bar.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__ProgressBar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-2, 0.5rem);
+  }
+
+  .BHT__ProgressBar__track {
+    width: 6rem;
+    height: 0.375rem;
+    flex-shrink: 0;
+    flex-direction: row;
+    overflow: hidden;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background-color: var(--md-sys-color-surface-container-highest, #e2e2e2);
+  }
+
+  .BHT__ProgressBar__value {
+    flex-shrink: 0;
+    font-family: var(
+      --md-sys-typescale-label-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-label-medium-size, 0.75rem);
+    font-weight: 500;
+    line-height: var(--md-sys-typescale-label-medium-line-height, 1rem);
+    letter-spacing: var(--md-sys-typescale-label-medium-tracking, 0.0417em);
+    color: var(--md-sys-color-on-surface, #1b1b1b);
+  }
+
+  .BHT__ProgressBar__caption {
+    flex-shrink: 0;
+    font-family: var(
+      --md-sys-typescale-body-small-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-small-size, 0.75rem);
+    font-weight: var(--md-sys-typescale-body-small-weight, 400);
+    line-height: var(--md-sys-typescale-body-small-line-height, 1rem);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking, 0.0333em);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+  }
+}

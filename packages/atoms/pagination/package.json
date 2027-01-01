@@ -1,0 +1,103 @@
+{
+  "name": "@behivetech/atoms.pagination",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "",
+  "type": "module",
+  "private": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "react-native": {
+        "types": "./dist/native/index.d.ts",
+        "default": "./dist/index.native.js"
+      },
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./styles.css": "./dist/index.css"
+  },
+  "react-native": "./dist/index.native.js",
+  "files": [
+    "dist",
+    "README.md",
+    "index.ts",
+    "pagination.tsx",
+    "pagination.native.tsx",
+    "pagination-model.ts",
+    "pagination.block.ts",
+    "pagination.block.css",
+    "pagination.block.web.ts",
+    "pagination.block.native.ts",
+    "*.example.tsx",
+    "docs.json"
+  ],
+  "registry": {
+    "status": "draft",
+    "tags": [],
+    "design": [
+      {
+        "label": "Figma",
+        "url": "https://www.figma.com/design/4rRKD50YnuepUQH0DsH4M4/BEhive-Tech-Design-System?node-id=63-2235"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "block check && tsup && bht-registry-docgen",
+    "dev": "tsup --watch",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.native.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@behivetech/atoms.button": "workspace:*",
+    "@behivetech/atoms.select": "workspace:*",
+    "@behivetech/atoms.spinner": "workspace:*",
+    "@behivetech/blocks.core": "workspace:*",
+    "@behivetech/icons.arrow-left": "workspace:*",
+    "@behivetech/icons.arrow-right": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@behivetech/blocks.builder": "workspace:*",
+    "@behivetech/blocks.native-test": "workspace:*",
+    "@bht-component-registry/env": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "react": "catalog:web",
+    "react-dom": "catalog:web",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/behivetech/bht-public-packages.git",
+    "directory": "packages/atoms/pagination"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "blocks": {
+    "a11y": {
+      "surface": [
+        "background",
+        "surface"
+      ]
+    }
+  }
+}

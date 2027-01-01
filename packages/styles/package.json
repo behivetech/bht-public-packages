@@ -1,0 +1,86 @@
+{
+  "name": "@behivetech/styles",
+  "version": "2.1.2",
+  "license": "MIT",
+  "description": "",
+  "type": "module",
+  "private": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./index.css": "./dist/index.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsx src/build.ts",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@behivetech/atoms.avatar": "workspace:*",
+    "@behivetech/atoms.badge": "workspace:*",
+    "@behivetech/atoms.button": "workspace:*",
+    "@behivetech/atoms.card": "workspace:*",
+    "@behivetech/atoms.checkbox": "workspace:*",
+    "@behivetech/atoms.drawer": "workspace:*",
+    "@behivetech/atoms.dropdown-menu": "workspace:*",
+    "@behivetech/atoms.link": "workspace:*",
+    "@behivetech/atoms.modal": "workspace:*",
+    "@behivetech/atoms.nav-item": "workspace:*",
+    "@behivetech/atoms.notice": "workspace:*",
+    "@behivetech/atoms.pagination": "workspace:*",
+    "@behivetech/atoms.price": "workspace:*",
+    "@behivetech/atoms.progress-bar": "workspace:*",
+    "@behivetech/atoms.qr-code": "workspace:*",
+    "@behivetech/atoms.select": "workspace:*",
+    "@behivetech/atoms.sidebar": "workspace:*",
+    "@behivetech/atoms.skeleton": "workspace:*",
+    "@behivetech/atoms.spinner": "workspace:*",
+    "@behivetech/atoms.stat": "workspace:*",
+    "@behivetech/atoms.table": "workspace:*",
+    "@behivetech/atoms.tabs": "workspace:*",
+    "@behivetech/atoms.text-field": "workspace:*",
+    "@behivetech/atoms.textarea": "workspace:*",
+    "@behivetech/atoms.toast": "workspace:*",
+    "@behivetech/atoms.toggle": "workspace:*",
+    "@behivetech/atoms.tooltip": "workspace:*",
+    "@behivetech/eslint-config": "workspace:*",
+    "@behivetech/forms.form-field": "workspace:*",
+    "@behivetech/icons.base": "workspace:*",
+    "@behivetech/molecules.confirm-dialog": "workspace:*",
+    "@behivetech/molecules.empty-state": "workspace:*",
+    "@behivetech/molecules.file-dropzone": "workspace:*",
+    "@behivetech/molecules.image-card": "workspace:*",
+    "@behivetech/molecules.page-header": "workspace:*",
+    "@behivetech/molecules.page-state": "workspace:*",
+    "@behivetech/molecules.qr-card": "workspace:*",
+    "@behivetech/molecules.rich-text-editor": "workspace:*",
+    "@behivetech/organisms.gallery": "workspace:*",
+    "@behivetech/organisms.hero-banner": "workspace:*",
+    "@behivetech/organisms.site-footer": "workspace:*",
+    "@behivetech/organisms.site-header": "workspace:*",
+    "@behivetech/templates.page": "workspace:*",
+    "@behivetech/templates.print-document": "workspace:*",
+    "@behivetech/templates.sidebar-layout": "workspace:*",
+    "@behivetech/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "postcss": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/behivetech/bht-public-packages.git",
+    "directory": "packages/styles"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  }
+}

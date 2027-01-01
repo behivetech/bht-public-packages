@@ -1,0 +1,94 @@
+/* GENERATED from select-item.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__SelectItem {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-2, 0.5rem);
+    min-height: 1.5rem;
+    min-width: 1.5rem;
+    padding: var(--spacing-2, 0.5rem) var(--spacing-3, 0.75rem);
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    font-family: var(
+      --md-sys-typescale-label-large-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-label-large-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    line-height: var(--md-sys-typescale-label-large-line-height, 1.25rem);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking, 0.0071em);
+    color: var(--md-sys-color-on-surface, #1b1b1b);
+    isolation: isolate;
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+  }
+
+  .BHT__SelectItem:focus-visible {
+    outline-width: 3px;
+    outline-style: solid;
+    outline-color: var(--md-sys-color-primary, #64558f);
+    outline-offset: -3px;
+  }
+
+  .BHT__SelectItem::after {
+    opacity: 0;
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    pointer-events: none;
+    transition: opacity var(--md-sys-motion-duration-short-2, 100ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .BHT__SelectItem:active::after {
+    opacity: var(--md-sys-state-pressed-opacity, 0.1);
+  }
+
+  .BHT__SelectItem__indicator {
+    width: 0.75rem;
+    height: 0.75rem;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .BHT__SelectItem__icon {
+    width: 100%;
+    height: 100%;
+  }
+
+  .BHT__SelectItem__swatch {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-end: var(--spacing-2, 0.5rem);
+    vertical-align: middle;
+  }
+
+  .BHT__SelectItem--highlighted.BHT__SelectItem::after {
+    opacity: var(--md-sys-state-hover-opacity, 0.08);
+  }
+
+  .BHT__SelectItem--highlighted.BHT__SelectItem:active::after {
+    opacity: var(--md-sys-state-pressed-opacity, 0.1);
+  }
+
+  .BHT__SelectItem--selected.BHT__SelectItem {
+    background-color: var(--md-sys-color-secondary-container, #e8def8);
+    color: var(--md-sys-color-on-secondary-container, #494458);
+  }
+
+  .BHT__SelectItem--disabled.BHT__SelectItem {
+    opacity: 0.4;
+    pointer-events: none;
+    cursor: not-allowed;
+  }
+}

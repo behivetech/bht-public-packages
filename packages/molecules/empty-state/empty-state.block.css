@@ -1,0 +1,38 @@
+/* GENERATED from empty-state.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__EmptyState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-4, 1rem);
+    text-align: center;
+    color: var(--md-sys-color-on-surface-variant, #474747);
+    font-family: var(
+      --md-sys-typescale-body-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-body-medium-weight, 400);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 1.25rem);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking, 0.0179em);
+  }
+
+  .BHT__EmptyState__icon {
+    font-size: 2.5rem;
+    opacity: 0.4;
+    line-height: 1;
+  }
+
+  .BHT__EmptyState__description {
+    margin: 0;
+  }
+
+  .BHT__EmptyState__action {
+    display: inline-flex;
+  }
+}

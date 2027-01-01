@@ -1,0 +1,73 @@
+/* GENERATED from rich-text-editor.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__RichTextEditor {
+    border: 1px solid var(--md-sys-color-outline, #777777);
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    background-color: transparent;
+    display: block;
+  }
+
+  .BHT__RichTextEditor:focus-within {
+    border-color: var(--md-sys-color-primary, #64558f);
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-primary, #64558f);
+  }
+
+  .BHT__RichTextEditor__content {
+    padding: var(--spacing-4, 1rem);
+    min-block-size: 10rem;
+  }
+
+  .BHT__RichTextEditor__content:focus {
+    outline: none;
+  }
+
+  .BHT__RichTextEditor__content .ProseMirror-selectednode {
+    outline: 2px solid var(--md-sys-color-primary, #64558f);
+    outline-offset: 2px;
+  }
+
+  .BHT__RichTextEditor__item-moved {
+    animation: rich-text-editor-item-moved
+      var(--md-sys-motion-duration-short-4, 200ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .BHT__RichTextEditor__item-moved {
+      animation: none;
+    }
+  }
+
+  .BHT__RichTextEditor__status {
+    position: absolute;
+    padding: 0;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .BHT__RichTextEditor--invalid.BHT__RichTextEditor {
+    border-color: var(--md-sys-color-error, #ba1a1a);
+  }
+
+  .BHT__RichTextEditor--invalid.BHT__RichTextEditor:focus-within {
+    border-color: var(--md-sys-color-error, #ba1a1a);
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-error, #ba1a1a);
+  }
+
+  @keyframes rich-text-editor-item-moved {
+    from {
+      opacity: 0.4;
+      transform: translateY(-0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

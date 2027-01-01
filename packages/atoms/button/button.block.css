@@ -1,0 +1,188 @@
+/* GENERATED from button.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__Button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2, 0.5rem);
+    border: 1px solid transparent;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    font-family: var(
+      --md-sys-typescale-label-large-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-label-large-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    line-height: var(--md-sys-typescale-label-large-line-height, 1.25rem);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking, 0.0071em);
+    text-decoration-line: none;
+    min-height: 2.5rem;
+    min-width: 2.5rem;
+    isolation: isolate;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+    transition:
+      background var(--md-sys-motion-duration-short-3, 150ms)
+        var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+      color var(--md-sys-motion-duration-short-3, 150ms)
+        var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+      border-color var(--md-sys-motion-duration-short-3, 150ms)
+        var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .BHT__Button:focus-visible {
+    outline-width: 3px;
+    outline-style: solid;
+    outline-color: var(--md-sys-color-primary, #64558f);
+    outline-offset: 2px;
+  }
+
+  .BHT__Button:active:not(:disabled) .BHT__Button__pressed-layer {
+    opacity: var(--md-sys-state-pressed-opacity, 0.1);
+  }
+
+  .BHT__Button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .BHT__Button::before {
+    height: 100%;
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  .BHT__Button::after {
+    opacity: 0;
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    pointer-events: none;
+    transition: opacity var(--md-sys-motion-duration-short-2, 100ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .BHT__Button:hover:not(:disabled)::after {
+    opacity: var(--md-sys-state-hover-opacity, 0.08);
+  }
+
+  .BHT__Button:focus-visible::after {
+    opacity: var(--md-sys-state-focus-opacity, 0.1);
+  }
+
+  .BHT__Button:active:not(:disabled)::after {
+    opacity: var(--md-sys-state-pressed-opacity, 0.1);
+  }
+
+  @media (pointer: coarse) {
+    .BHT__Button::before {
+      min-height: 48px;
+    }
+  }
+
+  .BHT__Button__label {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .BHT__Button__spinner {
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    animation: button-spin 0.6s linear infinite;
+  }
+
+  .BHT__Button--sm.BHT__Button {
+    padding: var(--spacing-1, 0.25rem) var(--spacing-3, 0.75rem);
+    min-height: 2rem;
+    min-width: 2rem;
+  }
+
+  .BHT__Button--md.BHT__Button {
+    padding: var(--spacing-2, 0.5rem) var(--spacing-5, 1.25rem);
+    min-height: 2.5rem;
+    min-width: 2.5rem;
+  }
+
+  .BHT__Button--lg.BHT__Button {
+    font-size: var(--md-sys-typescale-title-medium-size, 1rem);
+    padding: var(--spacing-3, 0.75rem) var(--spacing-6, 1.5rem);
+    min-height: 3rem;
+    min-width: 3rem;
+  }
+
+  .BHT__Button--wide.BHT__Button {
+    min-width: 8.25rem;
+  }
+
+  .BHT__Button--align-start.BHT__Button {
+    justify-content: flex-start;
+  }
+
+  .BHT__Button--primary.BHT__Button {
+    background-color: var(--md-sys-color-primary, #64558f);
+    color: var(--md-sys-color-on-primary, #ffffff);
+    border-color: transparent;
+  }
+
+  .BHT__Button--secondary.BHT__Button {
+    background-color: transparent;
+    color: var(--button-label-color, var(--md-sys-color-primary, #64558f));
+    border-color: var(--md-sys-color-outline, #777777);
+  }
+
+  .BHT__Button--ghost.BHT__Button {
+    background-color: transparent;
+    color: var(--button-label-color, var(--md-sys-color-primary, #64558f));
+    border-color: transparent;
+  }
+
+  .BHT__Button--danger.BHT__Button {
+    background-color: var(--md-sys-color-error, #ba1a1a);
+    color: var(--md-sys-color-on-error, #ffffff);
+    border-color: transparent;
+  }
+
+  .BHT__Button--icon-only.BHT__Button {
+    padding: 0;
+  }
+
+  .BHT__Button--icon-only .BHT__Button__label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .BHT__Button--disabled.BHT__Button {
+    opacity: 0.45;
+    pointer-events: none;
+    cursor: not-allowed;
+  }
+
+  .BHT__Button--loading.BHT__Button {
+    pointer-events: none;
+    cursor: wait;
+  }
+
+  @keyframes button-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

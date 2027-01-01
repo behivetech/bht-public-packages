@@ -1,0 +1,87 @@
+/* GENERATED from gallery-lightbox-stage.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__GalleryLightboxStage {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    grid-area: stage;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .BHT__GalleryLightboxStage__track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform: translateX(var(--gallery-drag, 0));
+    transition: var(
+      --gallery-drag-transition,
+      transform var(--md-sys-motion-duration-short-4, 200ms)
+        var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1))
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .BHT__GalleryLightboxStage__track {
+      transition: none;
+    }
+  }
+
+  .BHT__GalleryLightboxStage__image {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .BHT__GalleryLightboxStage__placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .BHT__GalleryLightboxStage__placeholder-fill {
+    fill: var(--md-sys-color-surface-container-high, #e8e8e8);
+  }
+
+  .BHT__GalleryLightboxStage__bitmap {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--md-sys-shape-corner-small, 8px);
+    position: relative;
+    display: block;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  .BHT__GalleryLightboxStage__spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .BHT__GalleryLightboxStage__failed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2, 0.5rem);
+    height: 100%;
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant, #474747);
+    font-family: var(
+      --md-sys-typescale-body-large-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-large-size, 1rem);
+    line-height: var(--md-sys-typescale-body-large-line-height, 1.5rem);
+    text-align: center;
+  }
+}

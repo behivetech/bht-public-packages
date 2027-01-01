@@ -1,0 +1,9 @@
+{
+  "extends": "@behivetech/typescript-config/library.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx"
+  },
+  "include": ["src", "tsup.config.ts", "vitest.config.ts"]
+}

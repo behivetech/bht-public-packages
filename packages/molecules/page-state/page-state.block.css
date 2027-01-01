@@ -1,0 +1,135 @@
+/* GENERATED from page-state.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__PageState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-3, 0.75rem);
+    padding: var(--spacing-12, 3rem) var(--spacing-4, 1rem);
+    text-align: center;
+    color: var(--md-sys-color-on-surface, #1b1b1b);
+  }
+
+  .BHT__PageState__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background-color: var(
+      --page-state-disc,
+      var(--md-sys-color-secondary-container, #e8def8)
+    );
+    color: var(
+      --page-state-on-disc,
+      var(--md-sys-color-on-secondary-container, #494458)
+    );
+  }
+
+  .BHT__PageState__title {
+    margin: 0;
+    max-width: 32rem;
+    font-family: var(
+      --md-sys-typescale-headline-small-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-headline-small-size, 1.5rem);
+    font-weight: var(--md-sys-typescale-headline-small-weight, 400);
+    line-height: var(--md-sys-typescale-headline-small-line-height, 2rem);
+    overflow-wrap: anywhere;
+  }
+
+  .BHT__PageState__title:focus-visible {
+    outline-width: 3px;
+    outline-style: solid;
+    outline-color: var(--md-sys-color-primary, #64558f);
+    outline-offset: 4px;
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+  }
+
+  .BHT__PageState__description {
+    margin: 0;
+    max-width: 32rem;
+    color: var(--md-sys-color-on-surface-variant, #474747);
+    font-family: var(
+      --md-sys-typescale-body-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 1.25rem);
+    overflow-wrap: anywhere;
+  }
+
+  .BHT__PageState__reference {
+    margin: 0;
+    max-width: 32rem;
+    color: var(--md-sys-color-on-surface-variant, #474747);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 1.25rem);
+    font-family: var(
+      --md-sys-typescale-mono-font,
+      "JetBrains Mono",
+      "Fira Code",
+      monospace
+    );
+    font-size: var(--md-sys-typescale-body-small-size, 0.75rem);
+    overflow-wrap: anywhere;
+  }
+
+  .BHT__PageState__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-3, 0.75rem);
+    margin-top: var(--spacing-2, 0.5rem);
+  }
+
+  .BHT__PageState__loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-3, 0.75rem);
+  }
+
+  .BHT__PageState__loading-text {
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant, #474747);
+    font-family: var(
+      --md-sys-typescale-body-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
+  }
+
+  .BHT__PageState--variant-error.BHT__PageState {
+    --page-state-disc: var(--md-sys-color-error-container, #ffdad6);
+    --page-state-on-disc: var(--md-sys-color-on-error-container, #93000a);
+  }
+
+  .BHT__PageState--variant-no-access.BHT__PageState {
+    --page-state-disc: var(--md-sys-color-tertiary-container, #ffd9e3);
+    --page-state-on-disc: var(--md-sys-color-on-tertiary-container, #633b49);
+  }
+
+  .BHT__PageState--variant-not-found.BHT__PageState {
+    --page-state-disc: var(--md-sys-color-primary-container, #e8ddff);
+    --page-state-on-disc: var(--md-sys-color-on-primary-container, #4c3e76);
+  }
+
+  .BHT__PageState--variant-empty.BHT__PageState {
+    --page-state-disc: var(--md-sys-color-secondary-container, #e8def8);
+    --page-state-on-disc: var(--md-sys-color-on-secondary-container, #494458);
+  }
+}

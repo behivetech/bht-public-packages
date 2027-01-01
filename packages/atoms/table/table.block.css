@@ -1,0 +1,64 @@
+/* GENERATED from table.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__Table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .BHT__Table__body-row:last-child .BHT__Table__cell {
+    border-bottom: none;
+  }
+
+  .BHT__Table__body-row:hover .BHT__Table__cell::after {
+    opacity: var(--md-sys-state-hover-opacity, 0.08);
+  }
+
+  .BHT__Table__header-cell {
+    text-align: left;
+    padding: var(--spacing-2, 0.5rem) var(--spacing-4, 1rem);
+    font-family: var(
+      --md-sys-typescale-title-small-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-title-small-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-title-small-weight, 500);
+    line-height: var(--md-sys-typescale-title-small-line-height, 1.25rem);
+    letter-spacing: var(--md-sys-typescale-title-small-tracking, 0.0071em);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+    background-color: var(--md-sys-color-surface-container, #eeeeee);
+    border-bottom: 1px solid var(--md-sys-color-outline-variant, #c6c6c6);
+  }
+
+  .BHT__Table__cell {
+    position: relative;
+    padding: var(--spacing-3, 0.75rem) var(--spacing-4, 1rem);
+    font-family: var(
+      --md-sys-typescale-body-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-body-medium-weight, 400);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 1.25rem);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking, 0.0179em);
+    color: var(--md-sys-color-on-surface, #1b1b1b);
+    border-bottom: 1px solid var(--md-sys-color-outline-variant, #c6c6c6);
+  }
+
+  .BHT__Table__cell::after {
+    inset: 0;
+    opacity: 0;
+    content: "";
+    position: absolute;
+    background: currentColor;
+    pointer-events: none;
+    transition: opacity var(--md-sys-motion-duration-short-2, 100ms)
+      var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+}

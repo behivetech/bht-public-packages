@@ -1,0 +1,134 @@
+/* GENERATED from pagination.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__Pagination {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-6, 1.5rem);
+    color: var(--md-sys-color-on-surface, #1b1b1b);
+  }
+
+  @media (max-width: 40rem) {
+    .BHT__Pagination {
+      gap: var(--spacing-2, 0.5rem);
+    }
+  }
+
+  .BHT__Pagination__rows-per-page {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-2, 0.5rem);
+  }
+
+  .BHT__Pagination__label-full {
+    font-family: var(
+      --md-sys-typescale-body-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-body-medium-weight, 400);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 1.25rem);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking, 0.0179em);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+  }
+
+  @media (max-width: 40rem) {
+    .BHT__Pagination__label-full {
+      display: none;
+    }
+  }
+
+  .BHT__Pagination__label-short {
+    display: none;
+    font-family: var(
+      --md-sys-typescale-body-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-body-medium-weight, 400);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 1.25rem);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking, 0.0179em);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+  }
+
+  @media (max-width: 40rem) {
+    .BHT__Pagination__label-short {
+      display: flex;
+    }
+  }
+
+  .BHT__Pagination__page-size {
+    width: 5rem;
+  }
+
+  .BHT__Pagination__position {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-2, 0.5rem);
+  }
+
+  @media (max-width: 40rem) {
+    .BHT__Pagination__position {
+      flex-grow: 1;
+      justify-content: flex-end;
+    }
+  }
+
+  .BHT__Pagination__range {
+    font-family: var(
+      --md-sys-typescale-body-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-body-medium-weight, 400);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 1.25rem);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking, 0.0179em);
+    color: var(--md-sys-color-on-surface, #1b1b1b);
+  }
+
+  .BHT__Pagination__spoken {
+    position: absolute;
+    overflow: hidden;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    margin: -0.0625rem;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .BHT__Pagination__steps {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-1, 0.25rem);
+  }
+
+  .BHT__Pagination--compact.BHT__Pagination {
+    gap: var(--spacing-2, 0.5rem);
+  }
+
+  .BHT__Pagination--compact .BHT__Pagination__label-full {
+    display: none;
+  }
+
+  .BHT__Pagination--compact .BHT__Pagination__label-short {
+    display: flex;
+  }
+
+  .BHT__Pagination--compact .BHT__Pagination__position {
+    flex-grow: 1;
+    justify-content: flex-end;
+  }
+}

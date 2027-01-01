@@ -1,0 +1,26 @@
+/* GENERATED from confirm-dialog.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__ConfirmDialog__message {
+    font-family: var(
+      --md-sys-typescale-body-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-body-medium-weight, 400);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 1.25rem);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking, 0.0179em);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+    margin: 0 0 var(--spacing-5, 1.25rem);
+  }
+
+  .BHT__ConfirmDialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-3, 0.75rem);
+    --button-label-color: var(--md-sys-color-secondary, #615b71);
+  }
+}

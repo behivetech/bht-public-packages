@@ -1,0 +1,91 @@
+/* GENERATED from notice.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__Notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-3, 0.75rem);
+    padding: var(--spacing-3, 0.75rem) var(--spacing-4, 1rem);
+    background-color: var(--md-sys-color-surface-container-high, #e8e8e8);
+    color: var(--md-sys-color-on-surface, #1b1b1b);
+    border-radius: var(--md-sys-shape-corner-small, 8px);
+    font-family: var(
+      --md-sys-typescale-body-medium-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-body-medium-weight, 400);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 1.25rem);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking, 0.0179em);
+    border-inline-start: 4px solid var(--notice-tone, var(--color-info));
+  }
+
+  .BHT__Notice__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+  }
+
+  .BHT__Notice__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .BHT__Notice__title {
+    margin: 0;
+    font-family: var(
+      --md-sys-typescale-title-small-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-size: var(--md-sys-typescale-title-small-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-title-small-weight, 500);
+    line-height: var(--md-sys-typescale-title-small-line-height, 1.25rem);
+  }
+
+  .BHT__Notice__message {
+    overflow-wrap: anywhere;
+  }
+
+  .BHT__Notice__dismiss {
+    flex-shrink: 0;
+    margin: -0.25rem -0.5rem -0.25rem 0;
+  }
+
+  .BHT__Notice--tone-info.BHT__Notice {
+    --notice-tone: var(--color-info);
+  }
+
+  .BHT__Notice--tone-info .BHT__Notice__icon {
+    color: var(--color-info-text, #005a96);
+  }
+
+  .BHT__Notice--tone-success.BHT__Notice {
+    --notice-tone: var(--color-success);
+  }
+
+  .BHT__Notice--tone-success .BHT__Notice__icon {
+    color: var(--color-success-text, #006d3c);
+  }
+
+  .BHT__Notice--tone-warning.BHT__Notice {
+    --notice-tone: var(--color-warning);
+  }
+
+  .BHT__Notice--tone-warning .BHT__Notice__icon {
+    color: var(--color-warning-text, #914a00);
+  }
+
+  .BHT__Notice--tone-error.BHT__Notice {
+    --notice-tone: var(--md-sys-color-error, #ba1a1a);
+  }
+
+  .BHT__Notice--tone-error .BHT__Notice__icon {
+    color: var(--md-sys-color-error, #ba1a1a);
+  }
+}

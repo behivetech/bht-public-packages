@@ -1,0 +1,136 @@
+{
+  "name": "@behivetech/icons.all",
+  "version": "1.2.0",
+  "license": "MIT",
+  "description": "",
+  "type": "module",
+  "private": false,
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "index.ts",
+    "icon.tsx",
+    "icon-registry.ts",
+    "*.example.tsx",
+    "docs.json"
+  ],
+  "registry": {
+    "status": "stable",
+    "tags": [
+      "icon"
+    ],
+    "preview": {
+      "thumbnail": false
+    }
+  },
+  "scripts": {
+    "build": "tsup && bht-registry-docgen",
+    "dev": "tsup --watch",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@behivetech/icons.base": "workspace:^",
+    "@behivetech/icons.arrow-left": "workspace:*",
+    "@behivetech/icons.arrow-right": "workspace:*",
+    "@behivetech/icons.bell": "workspace:*",
+    "@behivetech/icons.bold": "workspace:*",
+    "@behivetech/icons.box": "workspace:*",
+    "@behivetech/icons.building": "workspace:*",
+    "@behivetech/icons.calendar": "workspace:*",
+    "@behivetech/icons.camp-border": "workspace:*",
+    "@behivetech/icons.car": "workspace:*",
+    "@behivetech/icons.cart": "workspace:*",
+    "@behivetech/icons.check": "workspace:*",
+    "@behivetech/icons.chevron-down": "workspace:*",
+    "@behivetech/icons.chevron-right": "workspace:*",
+    "@behivetech/icons.chevron-up": "workspace:*",
+    "@behivetech/icons.chevrons-up-down": "workspace:*",
+    "@behivetech/icons.circle-alert": "workspace:*",
+    "@behivetech/icons.circle-check": "workspace:*",
+    "@behivetech/icons.circle-help": "workspace:*",
+    "@behivetech/icons.clock": "workspace:*",
+    "@behivetech/icons.close": "workspace:*",
+    "@behivetech/icons.compass": "workspace:*",
+    "@behivetech/icons.copy": "workspace:*",
+    "@behivetech/icons.cursor": "workspace:*",
+    "@behivetech/icons.ellipse": "workspace:*",
+    "@behivetech/icons.ellipsis": "workspace:*",
+    "@behivetech/icons.external-link": "workspace:*",
+    "@behivetech/icons.file-text": "workspace:*",
+    "@behivetech/icons.filter": "workspace:*",
+    "@behivetech/icons.flame": "workspace:*",
+    "@behivetech/icons.house": "workspace:*",
+    "@behivetech/icons.image": "workspace:*",
+    "@behivetech/icons.inbox": "workspace:*",
+    "@behivetech/icons.info": "workspace:*",
+    "@behivetech/icons.italic": "workspace:*",
+    "@behivetech/icons.key": "workspace:*",
+    "@behivetech/icons.label": "workspace:*",
+    "@behivetech/icons.layout-grid": "workspace:*",
+    "@behivetech/icons.link": "workspace:*",
+    "@behivetech/icons.list": "workspace:*",
+    "@behivetech/icons.list-checks": "workspace:*",
+    "@behivetech/icons.list-ordered": "workspace:*",
+    "@behivetech/icons.lock": "workspace:*",
+    "@behivetech/icons.log-out": "workspace:*",
+    "@behivetech/icons.mail": "workspace:*",
+    "@behivetech/icons.map": "workspace:*",
+    "@behivetech/icons.menu": "workspace:*",
+    "@behivetech/icons.pencil": "workspace:*",
+    "@behivetech/icons.plus": "workspace:*",
+    "@behivetech/icons.polygon": "workspace:*",
+    "@behivetech/icons.power": "workspace:*",
+    "@behivetech/icons.printer": "workspace:*",
+    "@behivetech/icons.quote": "workspace:*",
+    "@behivetech/icons.rectangle": "workspace:*",
+    "@behivetech/icons.restroom": "workspace:*",
+    "@behivetech/icons.road": "workspace:*",
+    "@behivetech/icons.search": "workspace:*",
+    "@behivetech/icons.settings": "workspace:*",
+    "@behivetech/icons.sticky-note": "workspace:*",
+    "@behivetech/icons.structure": "workspace:*",
+    "@behivetech/icons.thermometer": "workspace:*",
+    "@behivetech/icons.trash": "workspace:*",
+    "@behivetech/icons.triangle-alert": "workspace:*",
+    "@behivetech/icons.upload": "workspace:*",
+    "@behivetech/icons.user": "workspace:*",
+    "@behivetech/icons.users": "workspace:*",
+    "@behivetech/icons.waves": "workspace:*",
+    "@behivetech/icons.wifi": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  },
+  "devDependencies": {
+    "@bht-component-registry/env": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/behivetech/bht-public-packages.git",
+    "directory": "packages/icons/all"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "blocks": {
+    "native": true
+  }
+}

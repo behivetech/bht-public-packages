@@ -1,0 +1,170 @@
+{
+  "name": "@behivetech/molecules.rich-text-editor",
+  "version": "1.1.7",
+  "license": "MIT",
+  "description": "",
+  "type": "module",
+  "private": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "react-native": {
+        "types": "./dist/native/index.d.ts",
+        "default": "./dist/index.native.js"
+      },
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./rich-text": {
+      "react-native": {
+        "types": "./dist/native/rich-text-entry.d.ts",
+        "default": "./dist/rich-text.native.js"
+      },
+      "types": "./dist/rich-text.d.ts",
+      "import": "./dist/rich-text.js",
+      "require": "./dist/rich-text.cjs"
+    },
+    "./sanitize": {
+      "types": "./dist/sanitize.d.ts",
+      "import": "./dist/sanitize.js",
+      "require": "./dist/sanitize.cjs"
+    },
+    "./styles.css": "./dist/index.css"
+  },
+  "react-native": "./dist/index.native.js",
+  "files": [
+    "dist",
+    "README.md",
+    "index.ts",
+    "rich-text.tsx",
+    "rich-text.block.ts",
+    "rich-text.block.css",
+    "rich-text-entry.ts",
+    "rich-text-editor.tsx",
+    "rich-text-editor.block.ts",
+    "rich-text-editor.block.css",
+    "rich-text-editor-toolbar.tsx",
+    "rich-text-editor-toolbar.block.ts",
+    "rich-text-editor-toolbar.block.css",
+    "rich-text-editor-link-dialog.tsx",
+    "rich-text-editor-link-dialog.block.ts",
+    "rich-text-editor-link-dialog.block.css",
+    "rich-text-editor-items.ts",
+    "rich-text-editor-extensions.ts",
+    "use-rich-text-extensions.ts",
+    "use-rich-text-editor-actions.ts",
+    "rich-text-editor-labels.ts",
+    "link-href.ts",
+    "*.example.tsx",
+    "sanitize.ts",
+    "sanitize-checklist.ts",
+    "checklist-order.ts",
+    "rich-text.native.tsx",
+    "rich-text-editor.native.ts",
+    "rich-text-html.ts",
+    "rich-text-editor-types.ts",
+    "rich-text.block.web.ts",
+    "rich-text.block.native.ts",
+    "rich-text-editor.block.web.ts",
+    "rich-text-editor.block.native.ts",
+    "rich-text-editor-toolbar.block.web.ts",
+    "rich-text-editor-toolbar.block.native.ts",
+    "rich-text-editor-link-dialog.block.web.ts",
+    "rich-text-editor-link-dialog.block.native.ts",
+    "rich-text-editor-checklist.ts",
+    "docs.json"
+  ],
+  "registry": {
+    "status": "draft",
+    "tags": []
+  },
+  "scripts": {
+    "build": "block check && tsup && bht-registry-docgen",
+    "dev": "tsup --watch",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@behivetech/atoms.button": "workspace:*",
+    "@behivetech/atoms.modal": "workspace:*",
+    "@behivetech/atoms.text-field": "workspace:*",
+    "@behivetech/atoms.tooltip": "workspace:*",
+    "@behivetech/blocks.core": "workspace:*",
+    "@behivetech/forms.form-field": "workspace:*",
+    "@behivetech/icons.base": "workspace:*",
+    "@behivetech/icons.bold": "workspace:*",
+    "@behivetech/icons.image": "workspace:*",
+    "@behivetech/icons.italic": "workspace:*",
+    "@behivetech/icons.link": "workspace:*",
+    "@behivetech/icons.list": "workspace:*",
+    "@behivetech/icons.list-checks": "workspace:*",
+    "@behivetech/icons.list-ordered": "workspace:*",
+    "@behivetech/icons.quote": "workspace:*",
+    "@tiptap/extension-image": "catalog:",
+    "@tiptap/extension-link": "catalog:",
+    "@tiptap/extension-list": "catalog:",
+    "@tiptap/pm": "catalog:",
+    "@tiptap/react": "catalog:",
+    "@tiptap/starter-kit": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "sanitize-html": "^2.18.1",
+    "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    },
+    "sanitize-html": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@behivetech/blocks.builder": "workspace:*",
+    "@behivetech/blocks.native-test": "workspace:*",
+    "@bht-component-registry/env": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@types/sanitize-html": "catalog:",
+    "eslint": "catalog:",
+    "react": "catalog:web",
+    "react-dom": "catalog:web",
+    "sanitize-html": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/behivetech/bht-public-packages.git",
+    "directory": "packages/molecules/rich-text-editor"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "blocks": {
+    "a11y": {
+      "surface": [
+        "background",
+        "surface"
+      ],
+      "declared": {
+        "a11y/native-unsupported": {
+          "BHT__RichTextEditor.variants.invalid.a11y.invalid": "the native view is read only: it draws the invalid frame and has no field for a screen reader to act on (editing on native is planned in #654)"
+        },
+        "a11y/role-missing": {
+          "BHT__RichTextEditor": "the frame wraps the editor's content, a contenteditable textbox the editing engine marks up, and its focus-within state only draws the frame's focus border",
+          "BHT__RichTextEditor.children.content": "the content is the editing engine's own contenteditable textbox; its focus state only removes the browser's default outline, the frame draws the focus border",
+          "BHT__RichTextEditor.variants.invalid": "the invalid frame is the root's: the content is the textbox, and its focus-within state only draws the invalid frame's focus border"
+        }
+      }
+    }
+  }
+}

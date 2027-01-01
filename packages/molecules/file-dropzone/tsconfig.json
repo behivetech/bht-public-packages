@@ -1,0 +1,22 @@
+{
+  "extends": "@bht-component-registry/env/tsconfig.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "paths": {
+      "react-native": [
+        "./node_modules/@behivetech/blocks.native-test/node_modules/react-native/types_generated/index.d.ts"
+      ],
+      "expo-document-picker": [
+        "./node_modules/@behivetech/blocks.native-test/node_modules/expo-document-picker"
+      ]
+    }
+  },
+  "include": ["."],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.spec.*",
+    "**/*.test.*",
+    "**/*.example.*"
+  ]
+}

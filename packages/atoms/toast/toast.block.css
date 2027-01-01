@@ -1,0 +1,18 @@
+/* GENERATED from toast.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__Toast__viewport {
+    bottom: var(--spacing-4, 1rem);
+    right: var(--spacing-4, 1rem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2, 0.5rem);
+    margin: 0;
+    padding: 0;
+    position: fixed;
+    width: min(22.5rem, 100vw - 2rem);
+    z-index: var(--z-toast, 500);
+    list-style: none;
+    outline: none;
+  }
+}

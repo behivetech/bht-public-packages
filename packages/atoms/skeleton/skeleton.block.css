@@ -1,0 +1,82 @@
+/* GENERATED from skeleton.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__Skeleton {
+    max-width: 100%;
+    display: block;
+    width: var(--skeleton-width, 100%);
+  }
+
+  .BHT__Skeleton__line {
+    height: 0.875rem;
+    background-color: var(--md-sys-color-outline-variant, #c6c6c6);
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    display: block;
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+  }
+
+  .BHT__Skeleton__line:not(:first-child) {
+    margin-top: var(--spacing-2, 0.5rem);
+  }
+
+  .BHT__Skeleton__line:last-child:not(:only-child) {
+    width: 60%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .BHT__Skeleton__line {
+      animation: none;
+    }
+  }
+
+  .BHT__Skeleton--heading.BHT__Skeleton {
+    background-color: var(--md-sys-color-outline-variant, #c6c6c6);
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+    width: var(--skeleton-width, 40%);
+    height: var(--skeleton-height, 1.75rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .BHT__Skeleton--heading.BHT__Skeleton {
+      animation: none;
+    }
+  }
+
+  .BHT__Skeleton--rect.BHT__Skeleton {
+    background-color: var(--md-sys-color-outline-variant, #c6c6c6);
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+    height: var(--skeleton-height, 8rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .BHT__Skeleton--rect.BHT__Skeleton {
+      animation: none;
+    }
+  }
+
+  .BHT__Skeleton--circle.BHT__Skeleton {
+    background-color: var(--md-sys-color-outline-variant, #c6c6c6);
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+    width: var(--skeleton-width, 2.5rem);
+    height: var(--skeleton-height, 2.5rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .BHT__Skeleton--circle.BHT__Skeleton {
+      animation: none;
+    }
+  }
+
+  @keyframes skeleton-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+}

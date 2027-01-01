@@ -1,0 +1,23 @@
+{
+  "type": "module",
+  "blocks": {
+    "native": false,
+    "a11y": {
+      "surface": "surface"
+    },
+    "theme": {
+      "light": {
+        "md-sys-color-surface": "#fffbff",
+        "color-warning": "#ffffff",
+        "color-warning-surface": "#ab3600",
+        "color-warning-text": "#ff5f1f"
+      },
+      "dark": {
+        "md-sys-color-surface": "#17101f",
+        "color-warning": "#000000",
+        "color-warning-surface": "#ff5f1f",
+        "color-warning-text": "#ab3600"
+      }
+    }
+  }
+}

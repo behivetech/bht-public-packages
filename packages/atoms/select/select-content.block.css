@@ -1,0 +1,56 @@
+/* GENERATED from select-content.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__SelectContent {
+    background-color: var(--md-sys-color-surface-container, #eeeeee);
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    box-shadow: var(
+      --md-sys-elevation-2,
+      0 1px 2px 0 rgba(0, 0, 0, 0.3),
+      0 2px 6px 2px rgba(0, 0, 0, 0.15)
+    );
+    overflow: hidden;
+    z-index: var(--z-dropdown, 450);
+    min-width: var(--radix-select-trigger-width);
+    max-height: var(--radix-select-content-available-height);
+  }
+
+  .BHT__SelectContent__viewport {
+    padding: var(--spacing-1, 0.25rem);
+  }
+
+  .BHT__SelectContent--open.BHT__SelectContent {
+    animation: select-in var(--md-sys-motion-duration-short-3, 150ms)
+      var(--md-sys-motion-easing-standard-decelerate, cubic-bezier(0, 0, 0, 1));
+  }
+
+  .BHT__SelectContent--closed.BHT__SelectContent {
+    animation: select-out var(--md-sys-motion-duration-short-2, 100ms)
+      var(
+        --md-sys-motion-easing-standard-accelerate,
+        cubic-bezier(0.3, 0, 1, 1)
+      );
+  }
+
+  @keyframes select-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.25rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes select-out {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-0.25rem);
+    }
+  }
+}

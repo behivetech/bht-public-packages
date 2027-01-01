@@ -1,0 +1,65 @@
+/* GENERATED from avatar.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__Avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    background-color: var(--md-sys-color-primary-container, #e8ddff);
+    color: var(--md-sys-color-on-primary-container, #4c3e76);
+    border-radius: var(
+      --avatar-radius,
+      var(--md-sys-shape-corner-full, 9999px)
+    );
+    font-family: var(
+      --md-sys-typescale-label-large-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    width: var(--avatar-size, 2.5rem);
+    height: var(--avatar-size, 2.5rem);
+    font-size: var(--avatar-font-size, 0.875rem);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    line-height: 1;
+    user-select: none;
+  }
+
+  .BHT__Avatar__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .BHT__Avatar__content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .BHT__Avatar--sm.BHT__Avatar {
+    --avatar-size: 2rem;
+    --avatar-font-size: 0.75rem;
+  }
+
+  .BHT__Avatar--md.BHT__Avatar {
+    --avatar-size: 2.5rem;
+    --avatar-font-size: 0.875rem;
+  }
+
+  .BHT__Avatar--lg.BHT__Avatar {
+    --avatar-size: 3.5rem;
+    --avatar-font-size: 1.25rem;
+  }
+
+  .BHT__Avatar--circle.BHT__Avatar {
+    --avatar-radius: var(--md-sys-shape-corner-full, 9999px);
+  }
+
+  .BHT__Avatar--square.BHT__Avatar {
+    --avatar-radius: var(--md-sys-shape-corner-medium, 12px);
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "name": "@behivetech/organisms.gallery",
+  "version": "2.0.7",
+  "license": "MIT",
+  "description": "",
+  "type": "module",
+  "private": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "react-native": {
+        "types": "./dist/native/index.d.ts",
+        "default": "./dist/index.native.js"
+      },
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./styles.css": "./dist/index.css"
+  },
+  "react-native": "./dist/index.native.js",
+  "files": [
+    "dist",
+    "README.md",
+    "index.ts",
+    "gallery.tsx",
+    "gallery.native.tsx",
+    "gallery.block.ts",
+    "gallery.block.css",
+    "gallery.block.web.ts",
+    "gallery.block.native.ts",
+    "gallery-thumbnail.tsx",
+    "gallery-thumbnail.native.tsx",
+    "gallery-thumbnail.block.ts",
+    "gallery-thumbnail.block.css",
+    "gallery-thumbnail.block.web.ts",
+    "gallery-thumbnail.block.native.ts",
+    "gallery-lightbox.tsx",
+    "gallery-lightbox.native.tsx",
+    "gallery-lightbox.block.ts",
+    "gallery-lightbox.block.css",
+    "gallery-lightbox.block.web.ts",
+    "gallery-lightbox.block.native.ts",
+    "gallery-types.ts",
+    "gallery-labels.ts",
+    "masonry.ts",
+    "use-swipe.ts",
+    "gallery-lightbox-stage.tsx",
+    "gallery-lightbox-stage.native.tsx",
+    "gallery-lightbox-stage.block.ts",
+    "gallery-lightbox-stage.block.css",
+    "gallery-lightbox-stage.block.web.ts",
+    "gallery-lightbox-stage.block.native.ts",
+    "gallery-lightbox-body.tsx",
+    "gallery-lightbox-arrow.tsx",
+    "gallery-lightbox-title.tsx",
+    "gallery-grid.tsx",
+    "gallery-default-image.tsx",
+    "gallery-fit-image.ts",
+    "gallery-active-lightbox.tsx",
+    "use-lightbox.ts",
+    "use-image-load.ts",
+    "use-stranded-focus.ts",
+    "*.example.tsx",
+    "docs.json"
+  ],
+  "registry": {
+    "status": "draft",
+    "tags": []
+  },
+  "scripts": {
+    "build": "block check && tsup && bht-registry-docgen",
+    "dev": "tsup --watch",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.native.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@behivetech/atoms.button": "workspace:*",
+    "@behivetech/atoms.modal": "workspace:*",
+    "@behivetech/atoms.spinner": "workspace:*",
+    "@behivetech/blocks.core": "workspace:*",
+    "@behivetech/hooks.use-image-status": "workspace:*",
+    "@behivetech/icons.arrow-left": "workspace:*",
+    "@behivetech/icons.arrow-right": "workspace:*",
+    "@behivetech/icons.base": "workspace:*",
+    "@behivetech/icons.image": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@behivetech/blocks.builder": "workspace:*",
+    "@behivetech/blocks.native-test": "workspace:*",
+    "@bht-component-registry/env": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "react": "catalog:web",
+    "react-dom": "catalog:web",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/behivetech/bht-public-packages.git",
+    "directory": "packages/organisms/gallery"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "blocks": {
+    "a11y": {
+      "surface": [
+        "background",
+        "surface"
+      ],
+      "notText": [
+        "BHT__GalleryThumbnail.children.button"
+      ],
+      "declared": {
+        "a11y/target-size-unknown": {
+          "BHT__GalleryThumbnail.children.button": "a tile fills its cell of the grid: its size is the column count the app picks and the width of the window, which no block knows"
+        }
+      }
+    }
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
+  }
+}

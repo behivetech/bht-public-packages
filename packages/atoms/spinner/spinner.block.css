@@ -1,0 +1,42 @@
+/* GENERATED from spinner.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__Spinner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .BHT__Spinner__circle {
+    border-style: solid;
+    border-color: var(--md-sys-color-secondary-container, #e8def8);
+    border-top-color: var(--md-sys-color-primary, #64558f);
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    display: block;
+    animation: spinner-rotate 0.7s linear infinite;
+  }
+
+  .BHT__Spinner--sm .BHT__Spinner__circle {
+    width: 1rem;
+    height: 1rem;
+    border-width: 2px;
+  }
+
+  .BHT__Spinner--md .BHT__Spinner__circle {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-width: 2px;
+  }
+
+  .BHT__Spinner--lg .BHT__Spinner__circle {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-width: 3px;
+  }
+
+  @keyframes spinner-rotate {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

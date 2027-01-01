@@ -1,0 +1,50 @@
+/* GENERATED from sidebar-layout.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__SidebarLayout {
+    display: grid;
+    grid-template-columns: var(--sidebar-layout-sidebar-width, 13.75rem) minmax(
+        0,
+        1fr
+      );
+    grid-template-rows: var(--sidebar-layout-topbar-height, 3.5rem) 1fr;
+    grid-template-areas: "sidebar topbar" "sidebar content";
+    min-height: 100dvh;
+  }
+
+  @media (max-width: 40rem) {
+    .BHT__SidebarLayout {
+      flex-direction: column;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: var(--sidebar-layout-topbar-height, 3.5rem) auto 1fr;
+      grid-template-areas: "topbar" "sidebar" "content";
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .BHT__SidebarLayout__side {
+      width: 100%;
+    }
+  }
+
+  .BHT__SidebarLayout__main {
+    grid-column: 2;
+    display: contents;
+  }
+
+  .BHT__SidebarLayout__content {
+    color: var(--md-sys-color-on-background, #1b1b1b);
+    background-color: var(--md-sys-color-background, #f9f9f9);
+    grid-area: content;
+    overflow-y: auto;
+    background: var(
+      --sidebar-layout-content-background,
+      var(--md-sys-color-background, #f9f9f9)
+    );
+  }
+
+  .BHT__SidebarLayout__inner {
+    padding: var(--sidebar-layout-content-padding, var(--spacing-8, 2rem));
+    max-width: var(--sidebar-layout-content-max-width, 75rem);
+  }
+}

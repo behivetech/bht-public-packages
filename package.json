@@ -7,5 +7,59 @@
   "scripts": {
     "build": "pnpm -r run build",
     "publish:updated": "node scripts/publish/publish-updated.mjs"
+  },
+  "blocks": {
+    "layers": {
+      "bht": [
+        "packages/atoms/*",
+        "packages/forms/*",
+        "packages/hooks/*",
+        "packages/icons/*",
+        "packages/molecules/*",
+        "packages/organisms/*",
+        "packages/templates/*",
+        "packages/utils/*",
+        "!packages/utils/get-class-name"
+      ]
+    },
+    "lint": {
+      "appFolders": [
+        "apps/*",
+        "apps/platform/*"
+      ],
+      "crossPackageCss": {
+        "@behivetech/atoms.modal": {
+          "modal.tsx": [
+            "@behivetech/atoms.card/card.block.css"
+          ]
+        },
+        "@behivetech/atoms.drawer": {
+          "drawer.tsx": [
+            "@behivetech/atoms.card/card.block.css"
+          ]
+        }
+      },
+      "reachingSelectors": {
+        "packages/molecules/rich-text-editor/rich-text-editor.block.ts": {
+          "reason": "engine-written HTML: ProseMirror puts `.ProseMirror-selectednode` on the node it selects; the owner approved this exemption",
+          "keys": 1
+        },
+        "packages/molecules/rich-text-editor/rich-text.block.ts": {
+          "reason": "styles the HTML the rich text editor's engine writes, so its selectors cannot be named keys (engine-written HTML; the owner approved this exemption)",
+          "keys": 30
+        }
+      }
+    }
+  },
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.13.0",
+      "onFail": "download"
+    }
   }
 }

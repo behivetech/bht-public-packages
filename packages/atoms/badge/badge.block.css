@@ -1,0 +1,62 @@
+/* GENERATED from badge.block.ts by @behivetech/blocks.builder. Do not edit by hand: run `pnpm block:build`. */
+
+@layer bht {
+  .BHT__Badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    font-family: var(
+      --md-sys-typescale-label-large-font,
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif
+    );
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .BHT__Badge--sm.BHT__Badge {
+    font-size: var(--md-sys-typescale-label-medium-size, 0.75rem);
+    letter-spacing: var(--md-sys-typescale-label-medium-tracking, 0.0417em);
+    padding: 0.125rem var(--spacing-2, 0.5rem);
+  }
+
+  .BHT__Badge--md.BHT__Badge {
+    font-size: var(--md-sys-typescale-label-large-size, 0.875rem);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking, 0.0071em);
+    padding: var(--spacing-1, 0.25rem) var(--spacing-3, 0.75rem);
+  }
+
+  .BHT__Badge--default.BHT__Badge {
+    background-color: var(--md-sys-color-surface-container-highest, #e2e2e2);
+    color: var(--md-sys-color-on-surface-variant, #474747);
+  }
+
+  .BHT__Badge--primary.BHT__Badge {
+    background-color: var(--md-sys-color-primary-container, #e8ddff);
+    color: var(--md-sys-color-on-primary-container, #4c3e76);
+  }
+
+  .BHT__Badge--success.BHT__Badge {
+    background-color: var(--color-success-surface, rgba(72, 187, 120, 0.15));
+    color: var(--color-success-text, #006d3c);
+  }
+
+  .BHT__Badge--warning.BHT__Badge {
+    background-color: var(--color-warning-surface, rgba(237, 137, 54, 0.15));
+    color: var(--color-warning-text, #914a00);
+  }
+
+  .BHT__Badge--error.BHT__Badge {
+    background-color: var(--md-sys-color-error-container, #ffdad6);
+    color: var(--md-sys-color-on-error-container, #93000a);
+  }
+
+  .BHT__Badge--info.BHT__Badge {
+    background-color: var(--color-info-surface, rgba(66, 153, 225, 0.15));
+    color: var(--color-info-text, #005a96);
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "@bht-component-registry/env",
+  "version": "0.3.2",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "description": "Everything a component package builds, lints, type-checks and tests with — tsup config, tsconfig, ESLint config, Vitest config and setup, typings — plus the docgen used by both the docs site and the bht-registry-docgen bin.",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.mts",
+      "default": "./index.mjs"
+    },
+    "./docgen": {
+      "types": "./docgen.d.mts",
+      "default": "./docgen.mjs"
+    },
+    "./tsconfig.json": "./tsconfig.json",
+    "./eslint.config.mjs": "./eslint.config.mjs",
+    "./vitest.config.mjs": "./vitest.config.mjs",
+    "./vitest.setup.ts": "./vitest.setup.ts",
+    "./global.d.ts": "./global.d.ts"
+  },
+  "bin": {
+    "bht-registry-docgen": "./bin/bht-registry-docgen.mjs"
+  },
+  "dependencies": {
+    "@behivetech/blocks.builder": "workspace:*",
+    "@bht-component-registry/eslint-config": "workspace:*",
+    "@bht-component-registry/typescript-config": "workspace:*",
+    "react-docgen-typescript": "^2.4.0",
+    "typescript": "catalog:"
+  },
+  "devDependencies": {
+    "tsup": "catalog:"
+  }
+}
